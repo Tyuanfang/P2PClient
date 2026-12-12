@@ -22,7 +22,7 @@ import net.minecraft.client.DeltaTracker;
  * 贴图：loading_frames.png（打洞中转圈）、alternate_node.png（直连切中继后短暂显示）、high_ping.png（RTT 超阈值）。
  */
 //? if fabric {
-//? if <26.3 {
+//? if <1.21.11 {
 public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback {
 //?} else {
 /*public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement {
@@ -57,17 +57,24 @@ public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.re
 
     /** Fabric 的 HUD 回调，只画图标，不拦截输入。 */
     //? if fabric {
-    //? if <26.3 {
+    //? if <1.21.11 {
     @Override
     public void onHudRender(net.minecraft.client.gui.GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
     //?} else {
-    /*@Override
+    /*//? if <26.3 {
+    @Override
+    public void render(net.minecraft.client.gui.GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+        this.render(guiGraphics);
+    }
+    //?} else {
+    /^@Override
     public void extractRenderState(
             net.minecraft.client.gui.GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
+    ^///?}
     *///?}
     //?}
 

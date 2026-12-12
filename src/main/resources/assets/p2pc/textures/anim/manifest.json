@@ -4,8 +4,8 @@
       "file": "portal_build.png",
       "frameWidth": 64,
       "frameHeight": 80,
-      "frames": 16,
-      "frameMs": 70,
+      "frames": 20,
+      "frameMs": 60,
       "loop": false
     },
     {

@@ -1,10 +1,12 @@
 """生成 P2PC 模组 GUI 用的像素动画 sprite sheet。
 
 产物（横向排列、无外边距、透明背景、硬边像素画）：
-  portal_build.png  16 帧 x 64x80   黑曜石逐块搭建（底行→右列→顶行→左列）
-  portal_swirl.png   8 帧 x 32x48   传送门内部漩涡循环（首尾可无缝衔接）
   tnt_fuse.png      10 帧 x 32x32   TNT 点燃下坠（引线火花 + 拉伸压缩）
   tnt_blast.png     14 帧 x 128x128 白闪 → 火球外扩 → 火花飞散 → 烟与余烬
+
+传送门的两张图（portal_build / portal_swirl）已改由 Remotion 工程渲染，
+见 tools/anim/remotion/：渲染帧序列后用 `python tools/stitch_remotion.py` 拼回
+assets 目录并同步 manifest。本脚本不再覆盖它们。
 
 用法：
   python tools/anim/generate_sprites.py
@@ -373,19 +375,23 @@ def blast_frame(k: int) -> Image.Image:
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    build = portal_build_frames()
-    swirl = portal_swirl_frames()
     fuse = tnt_fuse_frames()
     blast = [blast_frame(k) for k in range(BLAST_FRAMES)]
 
     outputs = (
-        ("portal_build.png", build, BUILD_W, BUILD_H, 70, False),
-        ("portal_swirl.png", swirl, SWIRL_W, SWIRL_H, 80, True),
         ("tnt_fuse.png", fuse, FUSE_W, FUSE_H, 60, False),
         ("tnt_blast.png", blast, BLAST_SIZE, BLAST_SIZE, 55, False),
     )
+    produced = {name for name, *_ in outputs}
 
+    # 传送门两张由 tools/anim/remotion 渲染，这里只更新自己产出的条目，
+    # 保留 manifest 里已有的 portal_build / portal_swirl。
+    manifest_path = OUT_DIR / "manifest.json"
     manifest = {"sheets": []}
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["sheets"] = [e for e in manifest["sheets"] if e["file"] not in produced]
+
     for name, frames, width, height, frame_ms, loop in outputs:
         image = sheet(frames, width, height)
         image.save(OUT_DIR / name)
@@ -401,10 +407,14 @@ def main() -> None:
         )
         print(f"{name}: {len(frames)} frames, sheet {image.width}x{image.height}")
 
-    (OUT_DIR / "manifest.json").write_text(
+    order = {"portal_build.png": 0, "portal_swirl.png": 1}
+    manifest["sheets"].sort(key=lambda e: order.get(e["file"], 9))
+
+    manifest_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    print(f"manifest: {OUT_DIR / 'manifest.json'}")
+    print(f"manifest: {manifest_path}")
+    print("提示：portal_build.png / portal_swirl.png 由 tools/anim/remotion 渲染，本脚本跳过。")
 
 
 if __name__ == "__main__":

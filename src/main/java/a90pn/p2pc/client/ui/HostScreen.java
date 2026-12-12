@@ -45,6 +45,8 @@ public class HostScreen extends BaseScreen {
     private final boolean previousOnlineMode;
 
     private EditBox inviteBox;
+    /** 邀请码到位前保持禁用，避免用户复制到空内容。 */
+    private Button copyButton;
     private Component statusText = Lang.c("p2pc.host.creating");
     private int statusColor = 0xA0A0A0;
     private Component playersText = Lang.c("p2pc.host.players", 0);
@@ -78,7 +80,7 @@ public class HostScreen extends BaseScreen {
         IntegratedServer server = minecraft.getSingleplayerServer();
         int port = server != null ? server.getPort() : 0;
         Boolean remembered = rememberedOnlineMode;
-        return new HostScreen(parent, port, remembered == null ? true : remembered);
+        return new HostScreen(parent, port, remembered == null || remembered);
     }
 
     /** HostUI 注册的回调转发入口；事件在隧道线程上。 */
@@ -132,9 +134,11 @@ public class HostScreen extends BaseScreen {
         this.inviteBox.setHint(Lang.c("p2pc.host.invite_hint").withStyle(ChatFormatting.GRAY));
         this.addRenderableWidget(this.inviteBox);
 
-        this.addRenderableWidget(Button.builder(Lang.c("p2pc.host.copy"), button -> this.copyInvite())
+        this.copyButton = Button.builder(Lang.c("p2pc.host.copy"), button -> this.copyInvite())
                 .bounds(x, this.copyY, WIDGET_WIDTH, 20)
-                .build());
+                .build();
+        this.copyButton.active = false;
+        this.addRenderableWidget(this.copyButton);
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose())
                 .bounds(x, this.backY, WIDGET_WIDTH, 20)
                 .build());
@@ -147,8 +151,9 @@ public class HostScreen extends BaseScreen {
             TunnelStatus status = manager.getTunnelStatus();
             if (status != null) {
                 String uri = SculkClient.shareUri(status);
-                if (uri != null) {
+                if (uri != null && !uri.isEmpty()) {
                     this.inviteBox.setValue(uri);
+                    this.copyButton.active = true;
                 }
             }
         }
@@ -163,6 +168,9 @@ public class HostScreen extends BaseScreen {
     private void copyInvite() {
         Minecraft minecraft = this.minecraft;
         if (minecraft == null || this.inviteBox == null) {
+            return;
+        }
+        if (this.copyButton != null && !this.copyButton.active) {
             return;
         }
         String uri = this.inviteBox.getValue();
@@ -212,8 +220,11 @@ public class HostScreen extends BaseScreen {
             return;
         }
         String uri = SculkClient.shareUri(status);
-        if (uri != null && this.inviteBox != null && !uri.equals(this.inviteBox.getValue())) {
+        if (uri != null && !uri.isEmpty() && this.inviteBox != null && !uri.equals(this.inviteBox.getValue())) {
             this.inviteBox.setValue(uri);
+            if (this.copyButton != null) {
+                this.copyButton.active = true;
+            }
             if (this.statusText.getString().equals(Lang.s("p2pc.host.creating"))) {
                 this.statusText = Lang.c("p2pc.host.ready");
                 this.statusColor = 0x55FF55;

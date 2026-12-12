@@ -56,3 +56,8 @@ publish.env
 # 本地构建日志
 *.log
 /.agents/
+
+# Remotion 工程渲染产物（tools/anim/remotion）
+tools/anim/remotion/frames/
+tools/anim/remotion/out/
+

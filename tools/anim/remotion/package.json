@@ -1,0 +1,17 @@
+{
+  "name": "p2pc-portal-anim",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Remotion 工程：渲染 P2PC 传送门过场的 sprite sheet 帧序列",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:build": "remotion render src/index.ts P2PCPortalBuild --sequence --image-format=png --output=frames/portal_build",
+    "render:swirl": "remotion render src/index.ts P2PCPortalSwirl --sequence --image-format=png --output=frames/portal_swirl"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.549"
+  }
+}

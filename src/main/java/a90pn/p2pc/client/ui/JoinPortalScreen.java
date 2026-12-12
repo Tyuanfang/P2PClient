@@ -321,7 +321,7 @@ public class JoinPortalScreen extends BaseScreen {
         }
     }
 
-    /** 贴图版传送门：先播 {@link AnimSheet#PORTAL_BUILD}（16 帧逐块搭建），完成后换成 {@link AnimSheet#PORTAL_SWIRL} 循环漩涡。 */
+    /** 贴图版传送门：先播 {@link AnimSheet#PORTAL_BUILD}（20 帧逐块搭建），完成后换成 {@link AnimSheet#PORTAL_SWIRL} 循环漩涡。 */
     private void drawPortalSprite(Object guiGraphics, float block, float originX, float originY) {
         if (!this.spriteBuildStarted) {
             this.spriteBuildStarted = true;

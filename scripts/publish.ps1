@@ -1,25 +1,7 @@
-# 把 P2PC 发布到 Modrinth / CurseForge
-#
-# 前置：项目根目录的 publish.env 填好下面 5 个值（模板见 publish.env.example），
-#       或者直接把它们设成环境变量（CI 里就是这么用的）。
-#
-#   MODRINTH_TOKEN     Modrinth 个人访问令牌（read + write 项目、创建版本）
-#   MODRINTH_ID        Modrinth 项目 ID（8 位，项目页设置里能复制）
-#   CURSEFORGE_TOKEN   CurseForge 账号 API Token
-#   CURSEFORGE_SLUG    CurseForge 项目 slug（项目 URL 最后一段）
-#   CURSEFORGE_ID      CurseForge 项目 ID（数字）
-#
-# 用法：
-#   .\scripts\publish.ps1              真发布（DO_PUBLISH=true）
-#   .\scripts\publish.ps1 -DryRun      只生成发布载荷，不上传（DO_PUBLISH=false）
-#   .\scripts\publish.ps1 -ReleaseType alpha|beta|release   不传则按版本号自动判断
-#
-# Stonecraft 会把 publishMods 扇出到 settings.gradle.kts 里的全部 12 个版本-加载器节点，
-# 每个节点各生成一个版本文件。
-
 param(
     [switch]$DryRun,
-    [string]$ReleaseType = ""
+    [string]$ReleaseType = "",
+    [switch]$SkipPrompt
 )
 
 $ErrorActionPreference = "Stop"
@@ -58,6 +40,39 @@ if ($missing.Count -gt 0) {
     Write-Host "填进 $envFile（模板：publish.env.example），或先设成环境变量。" -ForegroundColor Yellow
     Write-Host ""
     exit 1
+}
+
+if (-not $SkipPrompt) {
+    if (-not $ReleaseType) {
+        Write-Host "`n请选择 Release 类型:" -ForegroundColor Cyan
+        Write-Host " [1] Release (稳定版)"
+        Write-Host " [2] Beta    (测试版)"
+        Write-Host " [3] Alpha   (内测版)"
+
+        do {
+            $choice = Read-Host "输入数字 (1/2/3，默认 1)"
+            if ([string]::IsNullOrWhiteSpace($choice)) { $choice = "1" }
+
+            switch ($choice) {
+                "1" { $ReleaseType = "release"; break }
+                "2" { $ReleaseType = "beta"; break }
+                "3" { $ReleaseType = "alpha"; break }
+                default { Write-Host "无效输入，请重新输入。" -ForegroundColor Red }
+            }
+        } while ($ReleaseType -notin @("release", "beta", "alpha"))
+    }
+
+    # 二次确认
+    $publishState = if ($DryRun) { "否 (DryRun)" } else { "是" }
+    Write-Host "`n即将执行以下操作:" -ForegroundColor Yellow
+    Write-Host " - Release 类型 : $ReleaseType"
+    Write-Host " - 实际上传    : $publishState"
+
+    $confirm = Read-Host "确认继续? (y/N)"
+    if ($confirm -notmatch "^[Yy]$") {
+        Write-Host "已取消发布。" -ForegroundColor Yellow
+        exit 0
+    }
 }
 
 if ($ReleaseType) { $env:RELEASE_TYPE = $ReleaseType }

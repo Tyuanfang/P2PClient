@@ -58,6 +58,7 @@
   "p2pc.settings.title": "P2PC Settings",
   "p2pc.settings.port": "Default Port",
   "p2pc.settings.announce": "Announce on LAN list",
+  "p2pc.button.share_to_lan": "Enable Networking",
   "p2pc.settings.announce.tip": "While connected, announce the local tunnel entry to the LAN list",
   "p2pc.help.line": "Join QQ group %s for help",
   "p2pc.answer.yes": "Allow",

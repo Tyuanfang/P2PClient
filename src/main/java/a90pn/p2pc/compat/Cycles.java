@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.network.chat.Component;
 
 /**
- * 跨版本的 {@link CycleButton} 构造工具。
+ * 跨版本的 {@link Cycles} 构造工具。
  *
  * <p>1.21.11 起 {@code CycleButton.builder} 的初始值改为构造时必传的第二个参数，
  * 不再是 1.21.1 的链式 {@code .withInitialValue(...)}。

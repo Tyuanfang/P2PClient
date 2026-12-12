@@ -37,8 +37,8 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 				.register((handler, client) -> onDisconnect());
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK
 				.register(client -> LanAnnouncer.tick());
-		// 26.3 起旧的 HudRenderCallback 被 HudElementRegistry 取代。
-		//? if <26.3 {
+		// 1.21.11 起旧的 HudRenderCallback 被 HudElementRegistry 取代。
+		//? if <1.21.11 {
 		net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT
 				.register(NetworkStatusHud.INSTANCE);
 		//?} else {
@@ -169,7 +169,7 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 			return;
 		}
 
-		Component shareLabel = Component.translatable("menu.shareToLan");
+		Component shareLabel = Lang.c("p2pc.button.share_to_lan");
 		String expectedShare = shareLabel.getString();
 		String expectedReport = Component.translatable("menu.playerReporting").getString();
 		for (AbstractWidget widget : buttons) {
