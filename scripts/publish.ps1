@@ -45,22 +45,35 @@ if ($missing.Count -gt 0) {
 if (-not $SkipPrompt) {
     if (-not $ReleaseType) {
         Write-Host "`n请选择 Release 类型:" -ForegroundColor Cyan
-        Write-Host " [1] Release (稳定版)"
-        Write-Host " [2] Beta    (测试版)"
-        Write-Host " [3] Alpha   (内测版)"
+        Write-Host " [1] Stable (稳定版)"
+        Write-Host " [2] Beta   (测试版)"
+        Write-Host " [3] Alpha  (内测版)"
 
         do {
             $choice = Read-Host "输入数字 (1/2/3，默认 1)"
             if ([string]::IsNullOrWhiteSpace($choice)) { $choice = "1" }
 
             switch ($choice) {
-                "1" { $ReleaseType = "release"; break }
-                "2" { $ReleaseType = "beta"; break }
-                "3" { $ReleaseType = "alpha"; break }
+                "1" { $ReleaseType = "STABLE"; break }
+                "2" { $ReleaseType = "BETA";   break }
+                "3" { $ReleaseType = "ALPHA";  break }
                 default { Write-Host "无效输入，请重新输入。" -ForegroundColor Red }
             }
-        } while ($ReleaseType -notin @("release", "beta", "alpha"))
+        } while ($ReleaseType -notin @("STABLE", "BETA", "ALPHA"))
     }
+
+    $publishState = if ($DryRun) { "否 (DryRun)" } else { "是" }
+    Write-Host "`n即将执行以下操作:" -ForegroundColor Yellow
+    Write-Host " - Release 类型 : $ReleaseType"
+    Write-Host " - 实际上传    : $publishState"
+
+    $confirm = Read-Host "确认继续? (y/N)"
+    if ($confirm -notmatch "^[Yy]$") {
+        Write-Host "已取消发布。" -ForegroundColor Yellow
+        exit 0
+    }
+}
+if ($ReleaseType) { $env:RELEASE_TYPE = $ReleaseType.ToUpper() }
 
     # 二次确认
     $publishState = if ($DryRun) { "否 (DryRun)" } else { "是" }
@@ -73,7 +86,7 @@ if (-not $SkipPrompt) {
         Write-Host "已取消发布。" -ForegroundColor Yellow
         exit 0
     }
-}
+
 
 if ($ReleaseType) { $env:RELEASE_TYPE = $ReleaseType }
 $env:DO_PUBLISH = if ($DryRun) { "false" } else { "true" }
