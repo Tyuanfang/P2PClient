@@ -1,4 +1,5 @@
 package a90pn.p2pc.client.ui;
+import a90pn.p2pc.client.Lang;
 
 import a90pn.p2pc.client.HostSettings;
 import a90pn.p2pc.compat.BaseScreen;
@@ -26,7 +27,7 @@ public class P2PCConfigScreen extends BaseScreen {
     private EditBox motdBox;
 
     public P2PCConfigScreen(Screen parent) {
-        super(Component.literal("P2PC 设置"));
+        super(Lang.c("p2pc.settings.title"));
         this.parent = parent;
     }
 
@@ -36,7 +37,7 @@ public class P2PCConfigScreen extends BaseScreen {
         this.top = this.height / 2 - 92;
         int y = this.top;
 
-        this.portBox = new EditBox(this.font, x, y, WIDGET_WIDTH, 20, Component.literal("默认端口"));
+        this.portBox = new EditBox(this.font, x, y, WIDGET_WIDTH, 20, Lang.c("p2pc.settings.port"));
         this.portBox.setValue(Integer.toString(HostSettings.lastPort()));
         this.portBox.setMaxLength(5);
         this.portBox.setResponder(value -> {
@@ -58,28 +59,28 @@ public class P2PCConfigScreen extends BaseScreen {
         y += ROW;
         this.addRenderableWidget(Cycles.cycle(type -> Component.literal(displayName(type)),
                 HostSettings.gameMode(),
-                x, y, WIDGET_WIDTH, 20, Component.literal("游戏模式"),
+                x, y, WIDGET_WIDTH, 20, Lang.c("p2pc.host.label.gamemode"),
                 (button, value) -> HostSettings.setGameMode(value),
                 GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE, GameType.SPECTATOR));
 
         y += ROW;
         this.addRenderableWidget(CycleButton.onOffBuilder(HostSettings.allowCommands())
-                .create(x, y, WIDGET_WIDTH, 20, Component.literal("允许作弊"),
+                .create(x, y, WIDGET_WIDTH, 20, Lang.c("p2pc.host.label.cheats"),
                         (button, value) -> HostSettings.setAllowCommands(value)));
 
         y += ROW;
         this.addRenderableWidget(CycleButton.onOffBuilder(HostSettings.allowOfflinePlayers())
-                .create(x, y, WIDGET_WIDTH, 20, Component.literal("允许离线玩家"),
+                .create(x, y, WIDGET_WIDTH, 20, Lang.c("p2pc.host.label.offline"),
                         (button, value) -> HostSettings.setAllowOfflinePlayers(value)));
 
         y += ROW;
         this.addRenderableWidget(CycleButton.onOffBuilder(HostSettings.pvp())
-                .create(x, y, WIDGET_WIDTH, 20, Component.literal("启用 PvP"),
+                .create(x, y, WIDGET_WIDTH, 20, Lang.c("p2pc.host.label.pvp"),
                         (button, value) -> HostSettings.setPvp(value)));
 
         // 服务器描述同时用作局域网公告名
         y += ROW;
-        this.motdBox = new EditBox(this.font, x, y, WIDGET_WIDTH, 20, Component.literal("服务器描述"));
+        this.motdBox = new EditBox(this.font, x, y, WIDGET_WIDTH, 20, Lang.c("p2pc.host.label.motd"));
         this.motdBox.setValue(HostSettings.motd());
         this.motdBox.setMaxLength(64);
         this.motdBox.setResponder(HostSettings::setMotd);
@@ -87,7 +88,7 @@ public class P2PCConfigScreen extends BaseScreen {
 
         y += ROW;
         this.addRenderableWidget(CycleButton.onOffBuilder(HostSettings.lanAnnounce())
-                .create(x, y, WIDGET_WIDTH, 20, Component.literal("在局域网列表公告"),
+                .create(x, y, WIDGET_WIDTH, 20, Lang.c("p2pc.settings.announce"),
                         (button, value) -> HostSettings.setLanAnnounce(value)));
 
         y += ROW + 8;
@@ -101,9 +102,9 @@ public class P2PCConfigScreen extends BaseScreen {
         Gfx.centeredText(guiGraphics, this.font, this.title, this.width / 2, Math.max(8, this.top - 34),
                 0xFFFFFF);
         int x = this.width / 2 - WIDGET_WIDTH / 2;
-        Gfx.text(guiGraphics, this.font, "默认端口", x, this.top - 10, 0xA0A0A0);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.settings.port"), x, this.top - 10, 0xA0A0A0);
         Gfx.centeredText(guiGraphics, this.font,
-                Component.literal("加入别人的世界时，可把本机隧道入口公告到局域网列表"),
+                Lang.c("p2pc.settings.announce.tip"),
                 this.width / 2, this.top + ROW * 6 + 2, 0x808080);
     }
 
@@ -116,10 +117,10 @@ public class P2PCConfigScreen extends BaseScreen {
 
     private static String displayName(GameType type) {
         return switch (type) {
-            case SURVIVAL -> "生存";
-            case CREATIVE -> "创造";
-            case ADVENTURE -> "冒险";
-            case SPECTATOR -> "旁观";
+            case SURVIVAL -> Lang.s("gameMode.survival");
+            case CREATIVE -> Lang.s("gameMode.creative");
+            case ADVENTURE -> Lang.s("gameMode.adventure");
+            case SPECTATOR -> Lang.s("gameMode.spectator");
         };
     }
 }

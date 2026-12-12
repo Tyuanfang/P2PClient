@@ -63,7 +63,7 @@ public final class SocialScreenBadge {
 
         if (count == 0) {
             drawRow(graphics, minecraft, left, width, bottom - ROW_HEIGHT, ROW_BG,
-                    "P2PC · 暂无联机连接", "", "");
+                    Lang.s("p2pc.social.empty"), "", "");
             return;
         }
 
@@ -73,7 +73,7 @@ public final class SocialScreenBadge {
             ConnectionSnapshot snapshot = connections.get(index);
             int rowY = bottom - (index + 1) * ROW_HEIGHT;
             String name = "P2PC · " + shorten(snapshot.remoteId());
-            String tag = snapshot.isRelay() ? "中继" : "直连";
+            String tag = snapshot.isRelay() ? Lang.s("p2pc.connection.relay") : Lang.s("p2pc.connection.direct");
             String rtt = snapshot.rttMs() + "ms";
             drawRow(graphics, minecraft, left, width, rowY, index % 2 == 0 ? ROW_BG : ROW_BG_ALT, name, tag, rtt);
         }
@@ -86,7 +86,7 @@ public final class SocialScreenBadge {
         Gfx.text(graphics, minecraft.font, Component.literal(name), left + PADDING_X, y + 6, 0xFFFFFFFF);
         if (!tag.isEmpty()) {
             Gfx.text(graphics, minecraft.font, Component.literal(tag),
-                    left + width - 72, y + 6, "中继".equals(tag) ? 0xFFFFAA00 : 0xFF55FF55);
+                    left + width - 72, y + 6, Lang.s("p2pc.connection.relay").equals(tag) ? 0xFFFFAA00 : 0xFF55FF55);
         }
         if (!rtt.isEmpty()) {
             Gfx.text(graphics, minecraft.font, Component.literal(rtt), left + width - 40, y + 6, 0xFFAAAAAA);
@@ -96,7 +96,7 @@ public final class SocialScreenBadge {
     /** 对端 ID 是完整公钥，列表只显示前 8 位。 */
     private static String shorten(String remoteId) {
         if (remoteId == null) {
-            return "未知";
+            return Lang.s("p2pc.unknown");
         }
         return remoteId.length() <= 8 ? remoteId : remoteId.substring(0, 8);
     }

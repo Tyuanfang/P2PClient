@@ -1,4 +1,6 @@
 package a90pn.p2pc.client.ui;
+import a90pn.p2pc.client.HostSettings;
+import a90pn.p2pc.client.Lang;
 
 import a90pn.p2pc.client.UiText;
 
@@ -56,7 +58,7 @@ public class JoinPortalScreen extends BaseScreen {
     private boolean spriteBuildStarted;
     private boolean spriteSwirlStarted;
     private long connectedAt;
-    private String statusText = "正在连接服务器…";
+    private String statusText = Lang.s("p2pc.portal.status.connecting");
 
     public JoinPortalScreen(String inviteCode, Screen parent) {
         super(Component.empty());
@@ -66,7 +68,7 @@ public class JoinPortalScreen extends BaseScreen {
 
     @Override
     protected void init() {
-        this.addRenderableWidget(Button.builder(Component.literal("取消"), button -> this.onClose())
+        this.addRenderableWidget(Button.builder(Lang.c("gui.cancel"), button -> this.onClose())
                 .bounds(this.width / 2 - 60, this.height - 30, 120, 20)
                 .build());
         if (!this.started) {
@@ -78,14 +80,14 @@ public class JoinPortalScreen extends BaseScreen {
     private void startJoin() {
         SculkManager manager = P2PC.manager();
         if (manager == null) {
-            this.abortWithError("P2PC 还没初始化完成，请稍后再试");
+            this.abortWithError(Lang.s("p2pc.host.error.not_ready"));
             return;
         }
         this.manager = manager;
         SculkStatues state = manager.getStatus();
         // 正在开房间时不能加入：直接报错，不改动房间。
         if (state == SculkStatues.HOST) {
-            this.abortWithError("你正在开房间，请先停止房间再加入别人的世界");
+            this.abortWithError(Lang.s("p2pc.portal.fail.hosting"));
             return;
         }
         // 先复位上一次的加入/错误状态，否则 join 直接返回，只能等超时。
@@ -122,15 +124,16 @@ public class JoinPortalScreen extends BaseScreen {
             this.fail(UiText.detail(message, reason));
             return;
         }
-        if (!this.connected && kind == MassageKind.INFO && "已连接".equals(message)) {
+        if (!this.connected && kind == MassageKind.INFO && Lang.s("p2pc.status.connected").equals(message)) {
             this.connected = true;
             this.connectedAt = Time.millis();
-            this.statusText = "隧道已建立，正在进入世界…";
+            HostSettings.markFirstJoin();
+            this.statusText = Lang.s("p2pc.portal.status.ready");
             this.playLocalSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F);
             return;
         }
-        if (kind == MassageKind.WARNING && "连接断开".equals(message)) {
-            this.fail("连接已断开，请让房主重新分享邀请码");
+        if (kind == MassageKind.WARNING && Lang.s("p2pc.status.disconnected").equals(message)) {
+            this.fail(Lang.s("p2pc.portal.fail.disconnected"));
             return;
         }
         if (reason != null && !reason.isBlank()) {
@@ -155,7 +158,7 @@ public class JoinPortalScreen extends BaseScreen {
             return;
         }
         if (now - this.openedAt >= TIMEOUT_MS) {
-            this.fail("连接超时：45 秒内没有收到服务器响应");
+            this.fail(Lang.s("p2pc.portal.fail.timeout"));
         }
     }
 
@@ -171,7 +174,7 @@ public class JoinPortalScreen extends BaseScreen {
                 this.parent,
                 minecraft,
                 ServerAddress.parseString(address),
-                new ServerData("P2PC 世界", address, ServerData.Type.OTHER),
+                new ServerData(Lang.s("p2pc.world.name"), address, ServerData.Type.OTHER),
                 false,
                 null);
     }
@@ -225,7 +228,7 @@ public class JoinPortalScreen extends BaseScreen {
         float originX = this.width / 2.0F - COLS * block / 2.0F;
         float originY = this.height / 2.0F - ROWS * block / 2.0F + 4.0F;
 
-        Gfx.centeredText(guiGraphics, this.font, Component.literal("正在建立连接"), this.width / 2, 20, 0xFFFFFF);
+        Gfx.centeredText(guiGraphics, this.font, Lang.c("p2pc.portal.title"), this.width / 2, 20, 0xFFFFFF);
 
         float lastBlockAt = BLOCK_START_MS + (FRAME.length - 1) * BLOCK_STEP_MS;
         boolean ignited = elapsed >= lastBlockAt + IGNITE_MS * 0.35F;
@@ -411,11 +414,11 @@ public class JoinPortalScreen extends BaseScreen {
     private void drawStatus(Object guiGraphics, long elapsed, float block, float originX, float originY) {
         int textY = (int) (originY + ROWS * block + 14);
         int dots = (int) ((elapsed / 350) % 4);
-        String waiting = this.connected ? "连接成功" : "正在建立隧道" + ".".repeat(dots);
+        String waiting = this.connected ? Lang.s("p2pc.portal.status.connected") : Lang.s("p2pc.portal.status.waiting") + ".".repeat(dots);
         Gfx.centeredText(guiGraphics, this.font, Component.literal(waiting), this.width / 2, textY, 0xFFFFFF);
         if (!this.connected) {
             long seconds = Math.max(0L, (elapsed) / 1000L);
-            Gfx.centeredText(guiGraphics, this.font, Component.literal("已等待 " + seconds + " 秒"),
+            Gfx.centeredText(guiGraphics, this.font, Lang.c("p2pc.portal.waiting_seconds", seconds),
                     this.width / 2, textY + 13, 0xA0A0A0);
         }
         if (this.statusText != null && !this.statusText.isEmpty() && this.height - 70 > textY + 26) {

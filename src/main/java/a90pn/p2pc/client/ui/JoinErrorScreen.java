@@ -1,4 +1,5 @@
 package a90pn.p2pc.client.ui;
+import a90pn.p2pc.client.Lang;
 
 import a90pn.p2pc.compat.Render;
 
@@ -30,9 +31,9 @@ public class JoinErrorScreen extends BaseScreen {
     private static final ItemStack TNT = new ItemStack(Items.TNT);
 
     /** 静态文案：drawContents 每帧执行，避免每帧 new Component。 */
-    private static final Component TITLE_TEXT = Component.literal("连接失败");
-    private static final Component HINT_TEXT = Component.literal("检查邀请码是否过期，或让房主重新分享");
-    private static final Component HELP_TEXT = Component.literal(UiText.HELP_LINE);
+    private static final Component TITLE_TEXT = Lang.c("p2pc.error.title");
+    private static final Component HINT_TEXT = Lang.c("p2pc.error.hint");
+    private static final Component HELP_TEXT = Lang.c("p2pc.help.line", UiText.QQ_GROUP);
 
     private final Screen parent;
     private final String errorMessage;
@@ -55,7 +56,7 @@ public class JoinErrorScreen extends BaseScreen {
     @Override
     protected void init() {
         // 按钮放底部，避免与行数不定的错误文本重叠。
-        this.addRenderableWidget(Button.builder(Component.literal("返回主界面"), button -> this.onClose())
+        this.addRenderableWidget(Button.builder(Lang.c("p2pc.button.back_title"), button -> this.onClose())
                 .bounds(this.width / 2 - 100, this.height - 34, 200, 20)
                 .build());
         this.errorLines = this.font.split(Component.literal(this.errorMessage), 320);

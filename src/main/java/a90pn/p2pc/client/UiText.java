@@ -3,107 +3,107 @@ package a90pn.p2pc.client;
 import java.util.Locale;
 
 /**
- * 界面文案工具：把 Rust / Java 侧的英文错误翻译成中文。
- * sculk 的 {@code ScuLkException} 及底层 iroh / I/O 文案均为英文，由本类集中翻译；查不到时原样返回。
+ * 把底层（Rust/FFI）返回的英文错误转成玩家能看懂的文案。
+ *
+ * <p>先按完整文案精确匹配，再按关键字兜底；都不命中时原样返回。</p>
  */
 public final class UiText {
-
-    /** 帮助群号：任何界面都可以拼 {@link #HELP_LINE} 展示。 */
+    /** 帮助群号，展示在房间页与错误页底部。 */
     public static final String QQ_GROUP = "1136281217";
-
-    /** 一行求助提示（不含换行）。 */
-    public static final String HELP_LINE = "遇到问题可加 QQ 群 " + QQ_GROUP + " 寻求帮助";
 
     private UiText() {
     }
 
-    /** 翻译一条错误信息；查不到时原样返回，空值返回「未知错误」。 */
-    public static String error(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return "未知错误";
-        }
-        String text = raw.trim();
-        String translated = exact(text);
-        if (translated != null) {
-            return translated;
-        }
-        translated = contains(text.toLowerCase(Locale.ROOT));
-        return translated != null ? translated : text;
+    /** 「遇到问题可加 QQ 群 … 寻求帮助」。 */
+    public static String helpLine() {
+        return Lang.s("p2pc.help.line", QQ_GROUP);
     }
 
-    /** 把「中文摘要 + 英文细节」拼成一句可读提示。 */
+    /** 单条错误文案。 */
+    public static String error(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return Lang.s("p2pc.error.unknown");
+        }
+        String text = raw.trim();
+        String key = exact(text);
+        if (key != null) {
+            return Lang.s(key);
+        }
+        key = byKeyword(text.toLowerCase(Locale.ROOT));
+        return key != null ? Lang.s(key) : text;
+    }
+
+    /** 「消息（原因）」；没有原因时只返回消息。 */
     public static String detail(String message, String reason) {
+        String head = error(message);
         if (reason == null || reason.isBlank()) {
-            return message == null || message.isBlank() ? "未知错误" : message;
+            return head;
         }
-        String translatedReason = error(reason);
-        if (message == null || message.isBlank()) {
-            return translatedReason;
+        String tail = error(reason);
+        if (tail.equals(head)) {
+            return head;
         }
-        return message + "（" + translatedReason + "）";
+        return head + "（" + tail + "）";
     }
 
     private static String exact(String text) {
         return switch (text) {
-            // sculk 隧道服务错误
-            case "a tunnel is already starting, active, or stopping" -> "已有隧道正在运行，请先停止";
-            case "no tunnel is running" -> "当前没有正在运行的隧道";
-            case "port must be non-zero" -> "端口不能为 0";
-            case "max players must be greater than zero" -> "最大玩家数必须大于 0";
-            case "I/O error" -> "网络读写失败（I/O 错误）";
-            case "invalid join uri" -> "邀请码无效";
-            case "invalid endpoint or relay url" -> "连接节点或中继地址无效";
-            case "authorization denied" -> "鉴权失败：邀请码可能已失效";
-            case "host unreachable" -> "连不上房主（对方可能不在线）";
-            case "target unavailable" -> "房主的世界暂时不可用";
-            case "local port unavailable" -> "本地端口被占用";
-            case "identity unavailable" -> "节点身份不可用";
-            case "operation conflict" -> "操作冲突，请稍后再试";
-            case "resource limit reached" -> "已达到资源上限";
-            case "invalid configuration" -> "配置无效";
-            case "internal error" -> "内部错误";
-            // 多服务节点错误
-            case "target address must be a loopback address" -> "目标地址必须是本机回环地址";
-            case "target port must be non-zero" -> "目标端口不能为 0";
-            case "a service with this service id is already published" -> "该服务已经在发布中";
-            case "service is not published" -> "服务尚未发布";
-            case "service token rotation is already in progress" -> "令牌正在轮换，请稍后再试";
-            case "token refresh period must be greater than zero" -> "令牌刷新周期必须大于 0";
-            case "service session generation space exhausted" -> "会话代数已耗尽，请重建房间";
-            case "failed to bind node endpoint" -> "节点端口绑定失败";
-            // 事件兜底
-            case "unknown tunnel update variant", "unknown tunnel event variant" -> "收到未知的隧道事件";
+            case "a tunnel is already starting, active, or stopping" -> "p2pc.error.busy";
+            case "no tunnel is running" -> "p2pc.error.not_running";
+            case "port must be non-zero" -> "p2pc.error.invalid_port";
+            case "max players must be greater than zero" -> "p2pc.error.invalid_max_players";
+            case "I/O error" -> "p2pc.error.io";
+            case "invalid join uri" -> "p2pc.error.invalid_join_uri";
+            case "invalid endpoint or relay url" -> "p2pc.error.invalid_endpoint";
+            case "authorization denied" -> "p2pc.error.authorization_denied";
+            case "host unreachable" -> "p2pc.error.host_unreachable";
+            case "target unavailable" -> "p2pc.error.target_unavailable";
+            case "local port unavailable" -> "p2pc.error.local_port_unavailable";
+            case "identity unavailable" -> "p2pc.error.identity_unavailable";
+            case "operation conflict" -> "p2pc.error.operation_conflict";
+            case "resource limit reached" -> "p2pc.error.resource_limit";
+            case "invalid configuration" -> "p2pc.error.invalid_configuration";
+            case "internal error" -> "p2pc.error.internal";
+            case "target address must be a loopback address" -> "p2pc.error.target_not_loopback";
+            case "target port must be non-zero" -> "p2pc.error.invalid_target_port";
+            case "a service with this service id is already published" -> "p2pc.error.duplicate_service";
+            case "service is not published" -> "p2pc.error.service_not_found";
+            case "service token rotation is already in progress" -> "p2pc.error.rotation_in_progress";
+            case "token refresh period must be greater than zero" -> "p2pc.error.invalid_refresh_period";
+            case "service session generation space exhausted" -> "p2pc.error.session_generation_exhausted";
+            case "failed to bind node endpoint" -> "p2pc.error.bind_endpoint";
+            case "unknown tunnel update variant", "unknown tunnel event variant" -> "p2pc.error.unknown_event";
             default -> null;
         };
     }
 
-    private static String contains(String text) {
+    private static String byKeyword(String text) {
         if (text.contains("connection refused")) {
-            return "连接被拒绝（对方端口没有在监听）";
+            return "p2pc.error.connection_refused";
         }
         if (text.contains("connection reset")) {
-            return "连接被对方重置";
+            return "p2pc.error.connection_reset";
         }
         if (text.contains("timed out") || text.contains("timeout")) {
-            return "连接超时";
+            return "p2pc.error.timeout";
         }
-        if (text.contains("no route to host")) {
-            return "无法路由到目标主机";
+        if (text.contains("no route")) {
+            return "p2pc.error.no_route";
         }
-        if (text.contains("network is unreachable")) {
-            return "网络不可达";
+        if (text.contains("network is unreachable") || text.contains("network unreachable")) {
+            return "p2pc.error.network_unreachable";
         }
-        if (text.contains("broken pipe") || text.contains("connection aborted")) {
-            return "连接中断";
+        if (text.contains("connection aborted")) {
+            return "p2pc.error.connection_aborted";
         }
         if (text.contains("permission denied")) {
-            return "权限不足";
+            return "p2pc.error.permission_denied";
         }
-        if (text.contains("invalid join uri")) {
-            return "邀请码无效";
+        if (text.contains("invalid join uri") || text.contains("join uri")) {
+            return "p2pc.error.invalid_join_uri";
         }
-        if (text.contains("authorization denied") || text.contains("unauthorized")) {
-            return "鉴权失败：邀请码可能已失效";
+        if (text.contains("authorization")) {
+            return "p2pc.error.authorization_denied";
         }
         return null;
     }

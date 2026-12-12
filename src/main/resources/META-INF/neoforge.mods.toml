@@ -12,6 +12,7 @@ ${description}
 '''
 logoFile = "assets/${id}/icon.png"
 logoBlur = false
+displayTest = "IGNORE_ALL_VERSION"
 
 [[mixins]]
 config = "p2pc.mixins.json"
@@ -21,4 +22,4 @@ modId = "minecraft"
 mandatory = true
 versionRange = "[${minecraftVersionVirtual},)"
 ordering = "NONE"
-side = "BOTH"
+side = "CLIENT"

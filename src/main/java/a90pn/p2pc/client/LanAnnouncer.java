@@ -18,7 +18,7 @@ import net.minecraft.client.Minecraft;
  */
 public final class LanAnnouncer {
     /** 公告中的世界名（原版上限 64 字符）。 */
-    private static final String DEFAULT_NAME = "P2PC 房间";
+    private static final String DEFAULT_NAME = "P2PC";
 
     private static LanBroadcaster broadcaster;
     private static int announcedPort = -1;

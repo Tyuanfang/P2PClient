@@ -152,7 +152,7 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 			AbstractWidget anchor = buttons.size() > 1 ? buttons.get(1) : null;
 			int x = anchor != null ? anchor.getX() + anchor.getWidth() + 4 : screen.width / 2 + 104;
 			int y = anchor != null ? anchor.getY() : screen.height / 4 + 72;
-			buttons.add(new PearlButton(x, y, Component.empty(), Component.literal("加入世界"),
+			buttons.add(new PearlButton(x, y, Component.empty(), Lang.c("p2pc.title.join"),
 					button -> a90pn.p2pc.compat.ScreenSwap.to(Minecraft.getInstance(), new JoinUI(Component.empty(), screen))));
 		} else if (screen instanceof PauseScreen && Minecraft.getInstance().getSingleplayerServer() != null) {
 			replaceShareToLanButton(screen);
@@ -182,7 +182,7 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 				widget.visible = false;
 				widget.active = false;
 				boolean hosting = isHosting();
-				Component label = hosting ? Component.literal("管理房间") : shareLabel;
+				Component label = hosting ? Lang.c("p2pc.button.manage_room") : shareLabel;
 				buttons.add(new LanShareButton(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight(),
 						label, button -> openHostPanel(screen)));
 				return;
@@ -201,7 +201,7 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 			return;
 		}
 		buttons.add(new LanShareButton(last.getX(), y, last.getWidth(), last.getHeight(),
-				Component.literal("管理房间"), button -> openHostPanel(screen)));
+				Lang.c("p2pc.button.manage_room"), button -> openHostPanel(screen)));
 	}
 
 	private static void openHostPanel(Screen parent) {

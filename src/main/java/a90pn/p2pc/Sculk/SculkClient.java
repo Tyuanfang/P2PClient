@@ -117,7 +117,7 @@ public final class SculkClient {
     private static Path extractBundledLibrary() {
         String platform = platformToken();
         if (platform == null) {
-            throw new IllegalStateException("p2pc 的 sculk 原生库不支持当前系统: "
+            throw new IllegalStateException("sculk native library does not support this system: "
                     + System.getProperty("os.name") + " / " + System.getProperty("os.arch"));
         }
 
@@ -125,9 +125,9 @@ public final class SculkClient {
         String resource = "/natives/" + platform + "/" + fileName;
         try (InputStream in = SculkClient.class.getResourceAsStream(resource)) {
             if (in == null) {
-                throw new IllegalStateException("模组里没有 " + resource
-                        + "：这个平台的 sculk 原生库还没被打包（需要为 " + platform
-                        + " 构建 sculk-ffi 后重新打包）");
+                throw new IllegalStateException("missing " + resource
+                        + ": the sculk native library for this platform is not bundled (build sculk-ffi for " + platform
+                        + " and repackage)");
             }
             Path dir = Files.createTempDirectory("p2pc-natives-");
             Path library = dir.resolve(fileName);
@@ -136,7 +136,7 @@ public final class SculkClient {
             dir.toFile().deleteOnExit();
             return library;
         } catch (IOException error) {
-            throw new IllegalStateException("解包 sculk 原生库失败（" + resource + "）", error);
+            throw new IllegalStateException("failed to extract the sculk native library (" + resource + "）", error);
         }
     }
 
@@ -691,10 +691,10 @@ public final class SculkClient {
     /** 必填字段：长度不符立即报错，不等 Rust 侧处理。 */
     private static List<Byte> requiredBytes(byte[] raw, int expected, String field) {
         if (raw == null) {
-            throw new IllegalArgumentException(field + " 不能为 null（需要 " + expected + " 字节）");
+            throw new IllegalArgumentException(field + " must not be null (expected " + expected + " bytes)");
         }
         if (raw.length != expected) {
-            throw new IllegalArgumentException(field + " 必须是 " + expected + " 字节，实际 " + raw.length);
+            throw new IllegalArgumentException(field + " must be " + expected + " bytes, got " + raw.length);
         }
         return toByteList(raw);
     }

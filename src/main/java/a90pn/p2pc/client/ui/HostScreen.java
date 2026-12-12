@@ -1,4 +1,5 @@
 package a90pn.p2pc.client.ui;
+import a90pn.p2pc.client.Lang;
 
 import a90pn.p2pc.client.UiText;
 
@@ -27,10 +28,10 @@ import java.util.List;
 public class HostScreen extends BaseScreen {
     private static final int WIDGET_WIDTH = 220;
 
-    private static final Component TITLE = Component.literal("房间已启用");
-    private static final Component PUBLISH_WARNING = Component.literal("请不要将链接随意发布在网络上");
-    private static final Component COPY_TIP = Component.literal("复制邀请码以发给朋友");
-    private static final Component HELP = Component.literal(UiText.HELP_LINE);
+    private static final Component TITLE = Lang.c("p2pc.host.title");
+    private static final Component PUBLISH_WARNING = Lang.c("p2pc.host.warn_share");
+    private static final Component COPY_TIP = Lang.c("p2pc.host.copy_tip");
+    private static final Component HELP = Lang.c("p2pc.help.line", UiText.QQ_GROUP);
 
     private static volatile HostScreen active;
     /**
@@ -44,12 +45,12 @@ public class HostScreen extends BaseScreen {
     private final boolean previousOnlineMode;
 
     private EditBox inviteBox;
-    private Component statusText = Component.literal("正在创建隧道…");
+    private Component statusText = Lang.c("p2pc.host.creating");
     private int statusColor = 0xA0A0A0;
-    private Component playersText = Component.literal("当前在线：0");
+    private Component playersText = Lang.c("p2pc.host.players", 0);
     private int players;
     private boolean stopped;
-    private Component portText = Component.literal("端口 0");
+    private Component portText = Lang.c("p2pc.host.port", 0);
 
     /** 纵向布局：从邀请码框到帮助行依次排开，避免文字压到按钮上。 */
     private static final int CONTENT_HEIGHT = 175;
@@ -65,7 +66,7 @@ public class HostScreen extends BaseScreen {
     private int helpY;
 
     public HostScreen(Screen parent, int port, boolean previousOnlineMode) {
-        super(Component.literal("房间"));
+        super(Lang.c("p2pc.host.screen_title"));
         this.parent = parent;
         this.port = port;
         this.previousOnlineMode = previousOnlineMode;
@@ -123,21 +124,21 @@ public class HostScreen extends BaseScreen {
         this.stopY = this.top + 120;
         this.tipY = this.top + 148;
         this.helpY = this.top + 162;
-        this.portText = Component.literal("端口 " + this.port);
+        this.portText = Lang.c("p2pc.host.port", this.port);
 
-        this.inviteBox = new EditBox(this.font, x, this.inviteY, WIDGET_WIDTH, 20, Component.literal("邀请码"));
+        this.inviteBox = new EditBox(this.font, x, this.inviteY, WIDGET_WIDTH, 20, Lang.c("p2pc.host.invite"));
         this.inviteBox.setMaxLength(256);
         this.inviteBox.setEditable(false);
-        this.inviteBox.setHint(Component.literal("正在建立隧道…").withStyle(ChatFormatting.GRAY));
+        this.inviteBox.setHint(Lang.c("p2pc.host.invite_hint").withStyle(ChatFormatting.GRAY));
         this.addRenderableWidget(this.inviteBox);
 
-        this.addRenderableWidget(Button.builder(Component.literal("复制邀请码"), button -> this.copyInvite())
+        this.addRenderableWidget(Button.builder(Lang.c("p2pc.host.copy"), button -> this.copyInvite())
                 .bounds(x, this.copyY, WIDGET_WIDTH, 20)
                 .build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose())
                 .bounds(x, this.backY, WIDGET_WIDTH, 20)
                 .build());
-        this.addRenderableWidget(Button.builder(Component.literal("停止房间"), button -> this.stopRoom())
+        this.addRenderableWidget(Button.builder(Lang.c("p2pc.host.stop"), button -> this.stopRoom())
                 .bounds(x, this.stopY, WIDGET_WIDTH, 20)
                 .build());
 
@@ -167,7 +168,7 @@ public class HostScreen extends BaseScreen {
         String uri = this.inviteBox.getValue();
         if (!uri.isEmpty()) {
             minecraft.keyboardHandler.setClipboard(uri);
-            this.statusText = Component.literal("邀请码已复制到剪贴板");
+            this.statusText = Lang.c("p2pc.host.copied");
             this.statusColor = 0x55FF55;
         }
     }
@@ -213,8 +214,8 @@ public class HostScreen extends BaseScreen {
         String uri = SculkClient.shareUri(status);
         if (uri != null && this.inviteBox != null && !uri.equals(this.inviteBox.getValue())) {
             this.inviteBox.setValue(uri);
-            if (this.statusText.getString().equals("正在创建隧道…")) {
-                this.statusText = Component.literal("邀请码已就绪");
+            if (this.statusText.getString().equals(Lang.s("p2pc.host.creating"))) {
+                this.statusText = Lang.c("p2pc.host.ready");
                 this.statusColor = 0x55FF55;
             }
         }
@@ -229,7 +230,7 @@ public class HostScreen extends BaseScreen {
         }
         if (alive != this.players) {
             this.players = alive;
-            this.playersText = Component.literal("当前在线：" + alive);
+            this.playersText = Lang.c("p2pc.host.players", alive);
         }
     }
 

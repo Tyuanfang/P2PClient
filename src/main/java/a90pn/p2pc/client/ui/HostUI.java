@@ -1,4 +1,5 @@
 package a90pn.p2pc.client.ui;
+import a90pn.p2pc.client.Lang;
 
 import a90pn.p2pc.compat.BaseScreen;
 import a90pn.p2pc.compat.Cycles;
@@ -62,39 +63,39 @@ public class HostUI extends BaseScreen {
         this.top = this.height / 2 - 96;
 
         this.addRenderableWidget(Cycles.cycle(this::gameModeName, this.gameMode,
-                this.leftX, this.top, COLUMN, 20, Component.literal("游戏模式"),
+                this.leftX, this.top, COLUMN, 20, Lang.c("p2pc.host.label.gamemode"),
                 (button, value) -> this.gameMode = value,
                 GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE, GameType.SPECTATOR));
 
         this.addRenderableWidget(CycleButton.onOffBuilder(this.allowCheats)
-                .create(this.rightX, this.top, COLUMN, 20, Component.literal("允许作弊"),
+                .create(this.rightX, this.top, COLUMN, 20, Lang.c("p2pc.host.label.cheats"),
                         (button, value) -> this.allowCheats = value));
 
-        this.portBox = new EditBox(this.font, this.leftX, this.top + 42, COLUMN, 20, Component.literal("端口"));
+        this.portBox = new EditBox(this.font, this.leftX, this.top + 42, COLUMN, 20, Lang.c("p2pc.host.label.port"));
         this.portBox.setMaxLength(5);
         this.portBox.setValue(Integer.toString(HostSettings.lastPort()));
         a90pn.p2pc.compat.Fields.digitsOnly(this.portBox, 5);
         this.addRenderableWidget(this.portBox);
 
         this.motdBox = new EditBox(this.font, this.rightX, this.top + 42, COLUMN, 20,
-                Component.literal("服务器描述"));
+                Lang.c("p2pc.host.label.motd"));
         this.motdBox.setMaxLength(64);
         this.motdBox.setValue(HostSettings.motd());
-        this.motdBox.setHint(Component.literal("服务器描述（MOTD）").withStyle(net.minecraft.ChatFormatting.GRAY));
+        this.motdBox.setHint(Lang.c("p2pc.host.motd_hint").withStyle(net.minecraft.ChatFormatting.GRAY));
         this.addRenderableWidget(this.motdBox);
 
         this.addRenderableWidget(CycleButton.onOffBuilder(this.offline)
                 .withTooltip(value -> net.minecraft.client.gui.components.Tooltip.create(value
-                        ? Component.literal("关闭正版验证：允许盗版玩家进入")
-                        : Component.literal("保持正版验证：只有正版玩家可进入（推荐）")))
-                .create(this.leftX, this.top + 100, COLUMN, 20, Component.literal("允许离线玩家"),
+                        ? Lang.c("p2pc.host.offline_on")
+                        : Lang.c("p2pc.host.offline_off")))
+                .create(this.leftX, this.top + 100, COLUMN, 20, Lang.c("p2pc.host.label.offline"),
                         (button, value) -> this.offline = value));
 
         this.addRenderableWidget(CycleButton.onOffBuilder(this.pvp)
-                .create(this.rightX, this.top + 100, COLUMN, 20, Component.literal("启用 PvP"),
+                .create(this.rightX, this.top + 100, COLUMN, 20, Lang.c("p2pc.host.label.pvp"),
                         (button, value) -> this.pvp = value));
 
-        this.addRenderableWidget(Button.builder(Component.literal("创建房间"), button -> this.startRoom())
+        this.addRenderableWidget(Button.builder(Lang.c("p2pc.host.create"), button -> this.startRoom())
                 .bounds(this.width / 2 - 110, this.top + 140, 220, 20)
                 .build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose())
@@ -104,10 +105,10 @@ public class HostUI extends BaseScreen {
 
     private Component gameModeName(GameType type) {
         return switch (type) {
-            case SURVIVAL -> Component.literal("生存");
-            case CREATIVE -> Component.literal("创造");
-            case ADVENTURE -> Component.literal("冒险");
-            case SPECTATOR -> Component.literal("旁观");
+            case SURVIVAL -> Lang.c("gameMode.survival");
+            case CREATIVE -> Lang.c("gameMode.creative");
+            case ADVENTURE -> Lang.c("gameMode.adventure");
+            case SPECTATOR -> Lang.c("gameMode.spectator");
         };
     }
 
@@ -125,11 +126,11 @@ public class HostUI extends BaseScreen {
         SculkManager manager = P2PC.manager();
         SculkStatues current = manager == null ? SculkStatues.NULL : manager.getStatus();
         if (manager == null) {
-            showError("P2PC 还没初始化完成，请稍后再试");
+            showError(Lang.s("p2pc.host.error.not_ready"));
             return;
         }
         if (current == SculkStatues.JOIN) {
-            showError("正在加入别人的世界，先断开再创建房间");
+            showError(Lang.s("p2pc.host.error.joining"));
             return;
         }
         if (current == SculkStatues.HOST) {
@@ -139,24 +140,24 @@ public class HostUI extends BaseScreen {
 
         IntegratedServer server = minecraft.getSingleplayerServer();
         if (server == null) {
-            showError("请先进入一个单人世界");
+            showError(Lang.s("p2pc.host.error.no_singleplayer"));
             return;
         }
 
         String text = this.portBox.getValue().trim();
         if (text.isEmpty()) {
-            showError("请填写端口");
+            showError(Lang.s("p2pc.host.error.port_empty"));
             return;
         }
         int port;
         try {
             port = Integer.parseInt(text);
         } catch (NumberFormatException error) {
-            showError("端口必须是数字");
+            showError(Lang.s("p2pc.host.error.port_not_number"));
             return;
         }
         if (port < MIN_PORT || port > MAX_PORT) {
-            showError("端口范围是 " + MIN_PORT + "–" + MAX_PORT);
+            showError(Lang.s("p2pc.host.error.port_range", MIN_PORT, MAX_PORT));
             return;
         }
 
@@ -164,7 +165,7 @@ public class HostUI extends BaseScreen {
         if (!server.isPublished()) {
             boolean published = a90pn.p2pc.compat.Ports.publishServer(server, this.gameMode, this.allowCheats, port);
             if (!published) {
-                showError("端口 " + port + " 开放失败，可能被占用");
+                showError(Lang.s("p2pc.host.error.publish_failed", port));
                 return;
             }
         } else {
@@ -175,7 +176,7 @@ public class HostUI extends BaseScreen {
 
         String motd = this.motdBox.getValue().trim();
         if (motd.isEmpty()) {
-            motd = "P2PC 房间";
+            motd = Lang.s("p2pc.default.motd");
         }
 
         // 同步正版验证 / PvP / MOTD 到集成服务器；先记下原正版验证设置供停止房间时恢复。
@@ -197,6 +198,7 @@ public class HostUI extends BaseScreen {
         manager.host(
                 SculkClient.hostOptions(actualPort, null, null, null, null, SculkClient.hostConfig(100L, null)),
                 (status, kind, message, reason) -> HostScreen.pushEvent(kind, message, reason));
+        HostSettings.markFirstHost();
 
         a90pn.p2pc.compat.ScreenSwap.to(minecraft, new HostScreen(this.parent, actualPort, previousOnlineMode));
     }
@@ -204,21 +206,21 @@ public class HostUI extends BaseScreen {
     @Override
     protected void drawContents(Object guiGraphics, int mouseX, int mouseY, float partialTick) {
         int titleY = Math.max(6, this.top - 28);
-        Gfx.centeredText(guiGraphics, this.font, Component.literal("创建房间"), this.width / 2, titleY,
+        Gfx.centeredText(guiGraphics, this.font, Lang.c("p2pc.host.create"), this.width / 2, titleY,
                 0xFFFFFF);
 
         // 原版「对局域网开放」布局：标签在上、控件在下，两列对称。
         int label = 0xA0A0A0;
-        Gfx.text(guiGraphics, this.font, "游戏模式", this.leftX, this.top - 11, label);
-        Gfx.text(guiGraphics, this.font, "允许作弊", this.rightX, this.top - 11, label);
-        Gfx.text(guiGraphics, this.font, "端口", this.leftX, this.top + 31, label);
-        Gfx.text(guiGraphics, this.font, "服务器描述", this.rightX, this.top + 31, label);
-        Gfx.text(guiGraphics, this.font, "对其他玩家的设置", this.leftX, this.top + 78, 0xFFFFFF);
-        Gfx.text(guiGraphics, this.font, "允许离线玩家", this.leftX, this.top + 89, label);
-        Gfx.text(guiGraphics, this.font, "启用 PvP", this.rightX, this.top + 89, label);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.gamemode"), this.leftX, this.top - 11, label);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.cheats"), this.rightX, this.top - 11, label);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.port"), this.leftX, this.top + 31, label);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.motd"), this.rightX, this.top + 31, label);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.others"), this.leftX, this.top + 78, 0xFFFFFF);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.offline"), this.leftX, this.top + 89, label);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.pvp"), this.rightX, this.top + 89, label);
 
         boolean isError = System.currentTimeMillis() < this.errorUntil;
-        String hint = isError ? this.errorText : "创建以生成邀请码";
+        String hint = isError ? this.errorText : Lang.s("p2pc.host.create_hint");
         Gfx.centeredText(guiGraphics, this.font, Component.literal(hint),
                 this.width / 2, this.top + 192, isError ? 0xFF5555 : 0x808080);
     }

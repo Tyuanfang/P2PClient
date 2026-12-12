@@ -12,6 +12,7 @@ ${description}
 '''
 logoFile = "assets/${id}/icon.png"
 logoBlur = false
+clientSideOnly = true
 
 [[mixins]]
 config = "p2pc.mixins.json"

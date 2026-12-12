@@ -1,4 +1,5 @@
 package a90pn.p2pc.client.ui;
+import a90pn.p2pc.client.Lang;
 
 import a90pn.p2pc.Sculk.SculkClient;
 import a90pn.p2pc.compat.BaseScreen;
@@ -21,9 +22,9 @@ public class JoinUI extends BaseScreen {
     private static final int WIDGET_WIDTH = 220;
 
     /** 静态文案：drawContents 每帧执行，避免每帧 new Component。 */
-    private static final Component TITLE_TEXT = Component.literal("加入世界");
-    private static final Component HINT_TEXT = Component.literal("粘贴邀请码");
-    private static final Component TRUST_TEXT = Component.literal("请只连接你信任的人分享的邀请码");
+    private static final Component TITLE_TEXT = Lang.c("p2pc.title.join");
+    private static final Component HINT_TEXT = Lang.c("p2pc.join.hint");
+    private static final Component TRUST_TEXT = Lang.c("p2pc.join.trust");
 
     private final Screen parent;
     private EditBox codeBox;
@@ -41,12 +42,12 @@ public class JoinUI extends BaseScreen {
         int x = this.width / 2 - WIDGET_WIDTH / 2;
         int y = this.height / 2 - 18;
 
-        this.codeBox = new EditBox(this.font, x, y, WIDGET_WIDTH, 20, Component.literal("邀请码"));
+        this.codeBox = new EditBox(this.font, x, y, WIDGET_WIDTH, 20, Lang.c("p2pc.host.invite"));
         this.codeBox.setMaxLength(128);
-        this.codeBox.setHint(Component.literal("粘贴邀请码").withStyle(ChatFormatting.GRAY));
+        this.codeBox.setHint(Lang.c("p2pc.join.hint").withStyle(ChatFormatting.GRAY));
         this.addRenderableWidget(this.codeBox);
 
-        this.addRenderableWidget(Button.builder(Component.literal("加入世界"), button -> this.submit())
+        this.addRenderableWidget(Button.builder(Lang.c("p2pc.title.join"), button -> this.submit())
                 .bounds(x, y + 26, WIDGET_WIDTH, 20)
                 .build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose())
@@ -96,13 +97,13 @@ public class JoinUI extends BaseScreen {
     private void submit() {
         String code = this.codeBox.getValue().replaceAll("\\s+", "");
         if (code.isEmpty()) {
-            this.showError("请先输入邀请码", 1200L);
+            this.showError(Lang.s("p2pc.join.error.empty"), 1200L);
             return;
         }
         try (JoinUri parsed = SculkClient.parseJoinUri(code)) {
             // 只做一次本地校验，解析成功即可进入传送门页
         } catch (ScuLkException error) {
-            this.showError("邀请码无效：" + error.getMessage(), 1600L);
+            this.showError(Lang.s("p2pc.join.error.invalid", error.getMessage()), 1600L);
             return;
         } catch (Throwable ignored) {
             // 原生库异常留给传送门页和错误页处理

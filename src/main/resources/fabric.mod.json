@@ -19,7 +19,7 @@
   "license": "CC0-1.0",
   "icon": "assets/p2pc/icon.png",
 
-  "environment": "*",
+  "environment": "client",
   "mixins": [
     "p2pc.mixins.json"
   ],

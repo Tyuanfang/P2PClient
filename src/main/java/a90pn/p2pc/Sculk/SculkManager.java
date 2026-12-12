@@ -1,4 +1,5 @@
 package a90pn.p2pc.Sculk;
+import a90pn.p2pc.client.Lang;
 
 import a90pn.p2pc.ffi.*;
 import org.slf4j.Logger;
@@ -77,7 +78,7 @@ public class SculkManager {
         // 避免界面一直等到 45 秒超时。
         tunnelService.startJoin(joinOptions).whenComplete((ignored, error) -> {
             if (error != null) {
-                reportStartFailure(event, "加入失败", error);
+                reportStartFailure(event, Lang.s("p2pc.status.join_failed"), error);
             }
         });
         watch(event);
@@ -102,7 +103,7 @@ public class SculkManager {
         // 同 join：启动失败要主动收尾，避免界面停在「正在创建隧道…」。
         tunnelService.startHost(hostOptions).whenComplete((ignored, error) -> {
             if (error != null) {
-                reportStartFailure(event, "创建房间失败", error);
+                reportStartFailure(event, Lang.s("p2pc.status.host_failed"), error);
             }
         });
         watch(event);
@@ -222,34 +223,34 @@ public class SculkManager {
         switch (tunnelEvent.kind()) {
             case AUTH_FAILED -> {
                 logger.error("鉴权失败：{}", tunnelEvent.message());
-                emit(event, MassageKind.ERROR, "鉴权失败", tunnelEvent.message());
+                emit(event, MassageKind.ERROR, Lang.s("p2pc.status.auth_failed"), tunnelEvent.message());
                 // 鉴权失败后隧道不可用，复位到可重试并回收，否则会一直停在 JOIN 状态。
                 status = SculkStatues.AVAILABLE;
                 closeAsync();
             }
             case PLAYER_JOINED -> {
                 logger.info("玩家加入 {}", tunnelEvent.playerId());
-                emit(event, MassageKind.INFO, "玩家加入", tunnelEvent.playerId());
+                emit(event, MassageKind.INFO, Lang.s("p2pc.status.player_joined"), tunnelEvent.playerId());
             }
             case PLAYER_LEFT -> {
                 logger.info("玩家离开 {} 原因 {}", tunnelEvent.playerId(), tunnelEvent.reason());
-                emit(event, MassageKind.INFO, "玩家离开", tunnelEvent.playerId()
+                emit(event, MassageKind.INFO, Lang.s("p2pc.status.player_left"), tunnelEvent.playerId()
                         + (tunnelEvent.reason() != null ? " (" + tunnelEvent.reason() + ")" : ""));
             }
             case PLAYER_REJECTED -> {
                 logger.warn("玩家被拒 {} 原因 {}", tunnelEvent.playerId(), tunnelEvent.reason());
-                emit(event, MassageKind.WARNING, "玩家被拒绝", tunnelEvent.playerId()
+                emit(event, MassageKind.WARNING, Lang.s("p2pc.status.player_rejected"), tunnelEvent.playerId()
                         + (tunnelEvent.reason() != null ? " (" + tunnelEvent.reason() + ")" : ""));
             }
             case CONNECTED -> {
                 logger.info("已连接 {} relay={} rtt={}ms",
                         tunnelEvent.remoteId(), tunnelEvent.isRelay(), tunnelEvent.rttMs());
-                emit(event, MassageKind.INFO, "已连接", (tunnelEvent.isRelay() ? "中继" : "直连")
+                emit(event, MassageKind.INFO, Lang.s("p2pc.status.connected"), (tunnelEvent.isRelay() ? Lang.s("p2pc.connection.relay") : Lang.s("p2pc.connection.direct"))
                         + " rtt=" + tunnelEvent.rttMs() + "ms");
             }
             case DISCONNECTED -> {
                 logger.warn("连接断开 {} 原因 {}", tunnelEvent.remoteId(), tunnelEvent.reason());
-                emit(event, MassageKind.WARNING, "连接断开", tunnelEvent.reason());
+                emit(event, MassageKind.WARNING, Lang.s("p2pc.status.disconnected"), tunnelEvent.reason());
                 closeAsync();
             }
             case PATH_CHANGED -> {
@@ -262,31 +263,31 @@ public class SculkManager {
                     this.lastPathRelay = relay;
                     this.lastPathRtt = rtt;
                     logger.info("路径切换 relay={} rtt={}ms", relay, rtt);
-                    emit(event, MassageKind.INFO, "网络路径已切换", (relay ? "中继" : "直连")
+                    emit(event, MassageKind.INFO, Lang.s("p2pc.status.path_changed"), (relay ? Lang.s("p2pc.connection.relay") : Lang.s("p2pc.connection.direct"))
                             + " rtt=" + rtt + "ms");
                 }
             }
             case RECONNECTING -> {
                 Long wait = tunnelEvent.retryInMs();
                 logger.warn("重连中 attempt={} 下次{}ms后", tunnelEvent.attempt(), wait);
-                emit(event, MassageKind.WARNING, "正在重连", "第 " + tunnelEvent.attempt() + " 次"
-                        + (wait != null ? "，" + wait + "ms 后重试" : ""));
+                emit(event, MassageKind.WARNING, Lang.s("p2pc.status.reconnecting"), Lang.s("p2pc.status.attempt", tunnelEvent.attempt())
+                        + (wait != null ? Lang.s("p2pc.status.retry_after", wait) : ""));
             }
             case RECONNECTED -> {
                 logger.info("重连成功 {}", tunnelEvent.remoteId());
-                emit(event, MassageKind.INFO, "重连成功", tunnelEvent.remoteId());
+                emit(event, MassageKind.INFO, Lang.s("p2pc.status.reconnected"), tunnelEvent.remoteId());
             }
             case TOKEN_ROTATED -> {
                 logger.info("访问令牌已轮换");
-                emit(event, MassageKind.INFO, "访问令牌已更新", "请重新分享房间");
+                emit(event, MassageKind.INFO, Lang.s("p2pc.status.token_rotated"), Lang.s("p2pc.status.reshare"));
             }
             case TOKEN_ROTATION_FAILED -> {
                 logger.error("令牌轮换失败：{}", tunnelEvent.message());
-                emit(event, MassageKind.ERROR, "令牌轮换失败", tunnelEvent.message());
+                emit(event, MassageKind.ERROR, Lang.s("p2pc.status.token_failed"), tunnelEvent.message());
             }
             case ERROR -> {
                 logger.error("隧道错误[{}]：{}", tunnelEvent.category(), tunnelEvent.message());
-                emit(event, MassageKind.ERROR, "隧道错误", tunnelEvent.message());
+                emit(event, MassageKind.ERROR, Lang.s("p2pc.status.tunnel_error"), tunnelEvent.message());
                 closeAsync();
             }
         }
