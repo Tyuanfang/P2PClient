@@ -74,21 +74,6 @@ if (-not $SkipPrompt) {
     }
 }
 if ($ReleaseType) { $env:RELEASE_TYPE = $ReleaseType.ToUpper() }
-
-    # 二次确认
-    $publishState = if ($DryRun) { "否 (DryRun)" } else { "是" }
-    Write-Host "`n即将执行以下操作:" -ForegroundColor Yellow
-    Write-Host " - Release 类型 : $ReleaseType"
-    Write-Host " - 实际上传    : $publishState"
-
-    $confirm = Read-Host "确认继续? (y/N)"
-    if ($confirm -notmatch "^[Yy]$") {
-        Write-Host "已取消发布。" -ForegroundColor Yellow
-        exit 0
-    }
-
-
-if ($ReleaseType) { $env:RELEASE_TYPE = $ReleaseType }
 $env:DO_PUBLISH = if ($DryRun) { "false" } else { "true" }
 
 Write-Host ""
