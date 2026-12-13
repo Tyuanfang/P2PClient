@@ -24,7 +24,7 @@ public class PearlButton extends Button {
     }
 
     //? if <1.21.11 {
-    @Override
+    /*@Override
     protected void renderWidget(
             net.minecraft.client.gui.GuiGraphics guiGraphics,
             int mouseX,
@@ -32,9 +32,9 @@ public class PearlButton extends Button {
             float partialTick) {
         this.drawIcon(guiGraphics);
     }
-    //?} else {
-    /*//? if <26.3 {
-    @Override
+    *///?} else {
+    //? if <26.3 {
+    /*@Override
     protected void renderContents(
             net.minecraft.client.gui.GuiGraphics guiGraphics,
             int mouseX,
@@ -42,8 +42,8 @@ public class PearlButton extends Button {
             float partialTick) {
         this.drawIcon(guiGraphics);
     }
-    //?} else {
-    /^@Override
+    *///?} else {
+    @Override
     protected void extractContents(
             net.minecraft.client.gui.GuiGraphicsExtractor guiGraphics,
             int mouseX,
@@ -51,8 +51,8 @@ public class PearlButton extends Button {
             float partialTick) {
         this.drawIcon(guiGraphics);
     }
-    ^///?}
-    *///?}
+    //?}
+    //?}
 
     private void drawIcon(Object graphics) {
         Object texture;

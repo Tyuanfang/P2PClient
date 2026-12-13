@@ -15,6 +15,7 @@ import a90pn.p2pc.compat.Textures;
 import a90pn.p2pc.compat.Time;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.Font;
 
 /**
  * 右上角联机网络状态图标队列，仅在通过 P2PC 加入世界（{@link SculkStatues#JOIN}）时显示。
@@ -23,10 +24,10 @@ import net.minecraft.client.DeltaTracker;
  */
 //? if fabric {
 //? if <1.21.11 {
-public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback {
-//?} else {
-/*public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement {
-*///?}
+/*public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback {
+*///?} else {
+public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement {
+//?}
 //?} else {
 /*public final class NetworkStatusHud {
 *///?}
@@ -55,38 +56,52 @@ public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.re
     /** 复用同一个队列，避免 HUD 每帧新建 List。 */
     private final List<Object> queue = new ArrayList<>(3);
 
+    /** 临时提示（如「有人申请加入」）的文本与过期时间。 */
+    private static volatile String noticeText;
+    private static volatile long noticeUntil;
+    private static final long NOTICE_MS = 5000L;
+
+    /** 在右上角挂一条提示，5 秒后自动消失。 */
+    public static void notify(String text) {
+        noticeText = text;
+        noticeUntil = Time.millis() + NOTICE_MS;
+    }
+
     /** Fabric 的 HUD 回调，只画图标，不拦截输入。 */
     //? if fabric {
     //? if <1.21.11 {
-    @Override
+    /*@Override
     public void onHudRender(net.minecraft.client.gui.GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
-    //?} else {
-    /*//? if <26.3 {
-    @Override
+    *///?} else {
+    //? if <26.3 {
+    /*@Override
     public void render(net.minecraft.client.gui.GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
-    //?} else {
-    /^@Override
+    *///?} else {
+    @Override
     public void extractRenderState(
             net.minecraft.client.gui.GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
-    ^///?}
-    *///?}
+    //?}
+    //?}
     //?}
 
     /** 直接绘制到给定的绘制对象（旧版本是 GuiGraphics，26.3 起是 GuiGraphicsExtractor）。 */
     public void render(Object guiGraphics) {
+        int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
+        int y = MARGIN;
+        if (renderNotice(guiGraphics, width)) {
+            y += 18;
+        }
         List<Object> queue = collectQueue();
         if (queue.isEmpty()) {
             return;
         }
-        int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         int x = width - MARGIN;
-        int y = MARGIN;
         for (int i = queue.size() - 1; i >= 0; i--) {
             Object texture = queue.get(i);
             x -= ICON;
@@ -100,6 +115,24 @@ public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.re
             }
             x -= GAP;
         }
+    }
+
+    /** 画临时提示；返回是否还有提示占位，好把图标往下挪。 */
+    private boolean renderNotice(Object guiGraphics, int width) {
+        String text = noticeText;
+        if (text == null) {
+            return false;
+        }
+        if (Time.millis() > noticeUntil) {
+            noticeText = null;
+            return false;
+        }
+        Font font = Minecraft.getInstance().font;
+        int textWidth = font.width(text);
+        int left = width - MARGIN - textWidth - 8;
+        Gfx.fill(guiGraphics, left, MARGIN, width - MARGIN, MARGIN + 14, 0xCC101018);
+        Gfx.text(guiGraphics, font, text, left + 4, MARGIN + 3, 0xFFFFE08A);
+        return true;
     }
 
     /** 按左→右顺序收集当前应显示的状态图标；未联机或非加入状态时清空状态并返回空列表。 */

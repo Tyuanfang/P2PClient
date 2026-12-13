@@ -14,9 +14,9 @@ public final class Fields {
     /** 只允许输入数字，且最多 {@code maxDigits} 位。 */
     public static void digitsOnly(EditBox box, int maxDigits) {
         //? if <26.3 {
-        box.setFilter(value -> value.isEmpty() || value.matches("\\d{0," + maxDigits + "}"));
-        //?} else {
-        /*box.setResponder(value -> {
+        /*box.setFilter(value -> value.isEmpty() || value.matches("\\d{0," + maxDigits + "}"));
+        *///?} else {
+        box.setResponder(value -> {
             String digits = value.replaceAll("[^0-9]", "");
             if (digits.length() > maxDigits) {
                 digits = digits.substring(0, maxDigits);
@@ -25,6 +25,6 @@ public final class Fields {
                 box.setValue(digits);
             }
         });
-        *///?}
+        //?}
     }
 }

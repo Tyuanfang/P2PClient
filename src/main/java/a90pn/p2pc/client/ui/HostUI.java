@@ -38,6 +38,7 @@ public class HostUI extends BaseScreen {
     private boolean allowCheats;
     private boolean offline;
     private boolean pvp = true;
+    private boolean gate;
     private String errorText = "";
     private long errorUntil;
 
@@ -56,6 +57,7 @@ public class HostUI extends BaseScreen {
         this.allowCheats = HostSettings.allowCommands();
         this.offline = HostSettings.allowOfflinePlayers();
         this.pvp = HostSettings.pvp();
+        this.gate = HostSettings.gateEnabled();
 
         int total = COLUMN * 2 + GAP;
         this.leftX = this.width / 2 - total / 2;
@@ -95,11 +97,18 @@ public class HostUI extends BaseScreen {
                 .create(this.rightX, this.top + 100, COLUMN, 20, Lang.c("p2pc.host.label.pvp"),
                         (button, value) -> this.pvp = value));
 
+        this.addRenderableWidget(CycleButton.onOffBuilder(this.gate)
+                .withTooltip(value -> net.minecraft.client.gui.components.Tooltip.create(value
+                        ? Lang.c("p2pc.host.gate_on")
+                        : Lang.c("p2pc.host.gate_off")))
+                .create(this.leftX, this.top + 124, COLUMN, 20, Lang.c("p2pc.host.label.gate"),
+                        (button, value) -> this.gate = value));
+
         this.addRenderableWidget(Button.builder(Lang.c("p2pc.host.create"), button -> this.startRoom())
-                .bounds(this.width / 2 - 110, this.top + 140, 220, 20)
+                .bounds(this.width / 2 - 110, this.top + 164, 220, 20)
                 .build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose())
-                .bounds(this.width / 2 - 110, this.top + 164, 220, 20)
+                .bounds(this.width / 2 - 110, this.top + 188, 220, 20)
                 .build());
     }
 
@@ -184,8 +193,8 @@ public class HostUI extends BaseScreen {
         server.setUsesAuthentication(!this.offline);
         // 1.21.11 起原版移除了 setPvpAllowed，该开关在新版本不生效
         //? if <1.21.11 {
-        server.setPvpAllowed(this.pvp);
-        //?}
+        /*server.setPvpAllowed(this.pvp);
+        *///?}
         server.setMotd(motd);
 
         HostSettings.setLastPort(actualPort);
@@ -193,6 +202,7 @@ public class HostUI extends BaseScreen {
         HostSettings.setAllowCommands(this.allowCheats);
         HostSettings.setAllowOfflinePlayers(this.offline);
         HostSettings.setPvp(this.pvp);
+        HostSettings.setGateEnabled(this.gate);
         HostSettings.setMotd(motd);
 
         manager.host(

@@ -17,7 +17,7 @@ public abstract class BaseScreen extends Screen {
     }
 
     //? if <26.3 {
-    @Override
+    /*@Override
     public void render(
             net.minecraft.client.gui.GuiGraphics graphics,
             int mouseX,
@@ -26,8 +26,8 @@ public abstract class BaseScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         this.drawContents(graphics, mouseX, mouseY, partialTick);
     }
-    //?} else {
-    /*@Override
+    *///?} else {
+    @Override
     public void extractRenderState(
             net.minecraft.client.gui.GuiGraphicsExtractor graphics,
             int mouseX,
@@ -36,7 +36,7 @@ public abstract class BaseScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         this.drawContents(graphics, mouseX, mouseY, partialTick);
     }
-    *///?}
+    //?}
 
     /** 在原版背景与控件之后绘制本界面的内容。 */
     protected abstract void drawContents(Object graphics, int mouseX, int mouseY, float partialTick);

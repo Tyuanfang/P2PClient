@@ -15,9 +15,9 @@ public final class ScreenSwap {
     /** 把 {@code client} 当前显示的界面换成 {@code screen}。 */
     public static void to(Minecraft client, Screen screen) {
         //? if <26.3 {
-        client.setScreen(screen);
-        //?} else {
-        /*client.setScreenAndShow(screen);
-        *///?}
+        /*client.setScreen(screen);
+        *///?} else {
+        client.setScreenAndShow(screen);
+        //?}
     }
 }

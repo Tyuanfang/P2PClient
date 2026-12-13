@@ -25,6 +25,7 @@ public final class HostSettings {
     private static boolean firstJoin;
     private static boolean firstHost;
     private static boolean lanAnnounce = true;
+    private static boolean gateEnabled;
 
     private static int lastPort = 25565;
     private static GameType gameMode = GameType.SURVIVAL;
@@ -148,6 +149,18 @@ public final class HostSettings {
         save();
     }
 
+    /** 开房时是否要求加入者等待房主审核。 */
+    public static synchronized boolean gateEnabled() {
+        load();
+        return gateEnabled;
+    }
+
+    public static synchronized void setGateEnabled(boolean value) {
+        load();
+        gateEnabled = value;
+        save();
+    }
+
     // ---- 读写 ----
 
     private static Path file() {
@@ -171,6 +184,7 @@ public final class HostSettings {
         firstJoin = bool(root, "first-join", firstJoin);
         firstHost = bool(root, "first-host", firstHost);
         lanAnnounce = bool(root, "lan-announce", lanAnnounce);
+        gateEnabled = bool(root, "gate-enabled", gateEnabled);
         Map<String, Object> room = map(root, "last-room");
         lastPort = intValue(room, "port", lastPort);
         gameMode = parseGameType(str(room, "game-mode", gameMode.getName()));
@@ -186,6 +200,7 @@ public final class HostSettings {
         root.put("first-join", firstJoin);
         root.put("first-host", firstHost);
         root.put("lan-announce", lanAnnounce);
+        root.put("gate-enabled", gateEnabled);
 
         Map<String, Object> room = new LinkedHashMap<>();
         room.put("port", lastPort);
