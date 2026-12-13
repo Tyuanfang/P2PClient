@@ -17,10 +17,10 @@ public final class Ports {
     public static boolean publishServer(
             MinecraftServer server, GameType gameType, boolean allowCommands, int port) {
         //? if <26.3 {
-        /*return server.publishServer(gameType, allowCommands, port);
-        *///?} else {
-        server.setDefaultGameType(gameType);
+        return server.publishServer(gameType, allowCommands, port);
+        //?} else {
+        /*server.setDefaultGameType(gameType);
         return server.publishServer(MinecraftServer.MultiplayerScope.LAN, allowCommands, port);
-        //?}
+        *///?}
     }
 }

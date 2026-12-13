@@ -9,9 +9,9 @@ public final class Time {
     /** 当前毫秒时间戳（等价于原版 {@code Util.getMillis()}）。 */
     public static long millis() {
         //? if <1.21.11 {
-        /*return net.minecraft.Util.getMillis();
-        *///?} else {
-        return net.minecraft.util.Util.getMillis();
-        //?}
+        return net.minecraft.Util.getMillis();
+        //?} else {
+        /*return net.minecraft.util.Util.getMillis();
+        *///?}
     }
 }

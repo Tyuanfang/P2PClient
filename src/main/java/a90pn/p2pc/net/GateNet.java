@@ -17,14 +17,14 @@ public final class GateNet {
     /*// Forge 的通道是静态的，类加载时创建即可；optional() 允许对端没装本模组。
     // 1.21.11 起原版把 ResourceLocation 改名成 Identifier，通道名的类型也要跟着换。
     //? if <1.21.11 {
-    /^private static final net.minecraft.resources.ResourceLocation CHANNEL_ID =
+    private static final net.minecraft.resources.ResourceLocation CHANNEL_ID =
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
                     GateProtocol.NAMESPACE, GateProtocol.PATH);
-    ^///?} else {
-    private static final net.minecraft.resources.Identifier CHANNEL_ID =
+    //?} else {
+    /^private static final net.minecraft.resources.Identifier CHANNEL_ID =
             net.minecraft.resources.Identifier.fromNamespaceAndPath(
                     GateProtocol.NAMESPACE, GateProtocol.PATH);
-    //?}
+    ^///?}
     private static final net.minecraftforge.network.SimpleChannel CHANNEL =
             net.minecraftforge.network.ChannelBuilder
                     .named(CHANNEL_ID)
@@ -36,17 +36,17 @@ public final class GateNet {
     public static void registerPayloads() {
         //? if fabric {
         //? if <26.3 {
-        /*net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C()
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C()
                 .register(GatePayload.TYPE, GatePayload.CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S()
                 .register(GatePayload.TYPE, GatePayload.CODEC);
-        *///?} else {
-        // 26.3 的 fabric-networking-api-v1 6.3.x 把方法改名成 clientbound/serverbound。
+        //?} else {
+        /*// 26.3 的 fabric-networking-api-v1 6.3.x 把方法改名成 clientbound/serverbound。
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay()
                 .register(GatePayload.TYPE, GatePayload.REGISTRY_CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay()
                 .register(GatePayload.TYPE, GatePayload.REGISTRY_CODEC);
-        //?}
+        *///?}
         //?}
         //? if forge {
         /*CHANNEL.messageBuilder(GatePayload.class, 0)
@@ -124,10 +124,10 @@ public final class GateNet {
         //? if neoforge {
         /*// 1.21.11 起 NeoForge 把「客户端发给服务端」挪到了 ClientPacketDistributor。
         //? if <1.21.11 {
-        /^net.neoforged.neoforge.network.PacketDistributor.sendToServer(new GatePayload(body));
-        ^///?} else {
-        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new GatePayload(body));
-        //?}
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new GatePayload(body));
+        //?} else {
+        /^net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new GatePayload(body));
+        ^///?}
         *///?}
         //? if forge {
         /*CHANNEL.send(new GatePayload(body), net.minecraftforge.network.PacketDistributor.SERVER.noArg());

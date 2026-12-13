@@ -14,21 +14,21 @@ public final class GatePayload implements CustomPacketPayload {
 
     /** 通道 id：{@code p2pc:gate}。 */
     //? if <1.21.11 {
-    /*public static final CustomPacketPayload.Type<GatePayload> TYPE = new CustomPacketPayload.Type<>(
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(GateProtocol.NAMESPACE, GateProtocol.PATH));
-    *///?} else {
     public static final CustomPacketPayload.Type<GatePayload> TYPE = new CustomPacketPayload.Type<>(
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(GateProtocol.NAMESPACE, GateProtocol.PATH));
+    //?} else {
+    /*public static final CustomPacketPayload.Type<GatePayload> TYPE = new CustomPacketPayload.Type<>(
             net.minecraft.resources.Identifier.fromNamespaceAndPath(GateProtocol.NAMESPACE, GateProtocol.PATH));
-    //?}
+    *///?}
 
     public static final StreamCodec<FriendlyByteBuf, GatePayload> CODEC =
             CustomPacketPayload.codec(GatePayload::encode, GatePayload::decode);
 
     //? if >=26.3 {
-    // 26.3 起 Fabric 的 play 注册表用的是 RegistryFriendlyByteBuf。
+    /*// 26.3 起 Fabric 的 play 注册表用的是 RegistryFriendlyByteBuf。
     public static final StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, GatePayload> REGISTRY_CODEC =
             StreamCodec.of((buffer, payload) -> GatePayload.encode(payload, buffer), GatePayload::decode);
-    //?}
+    *///?}
 
     private final String body;
 

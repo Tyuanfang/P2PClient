@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class SocialInteractionsScreenMixin {
 
     //? if <26.3 {
-    /*@Inject(method = "render", at = @At("TAIL"))
+    @Inject(method = "render", at = @At("TAIL"))
     private void p2pc$drawRows(
             net.minecraft.client.gui.GuiGraphics graphics,
             int mouseX,
@@ -27,8 +27,8 @@ public abstract class SocialInteractionsScreenMixin {
         SocialScreenBadge.draw(graphics, (net.minecraft.client.gui.screens.Screen) (Object) this);
         GateHostPanel.draw(graphics, (net.minecraft.client.gui.screens.Screen) (Object) this);
     }
-    *///?} else {
-    @Inject(method = "extractRenderState", at = @At("TAIL"))
+    //?} else {
+    /*@Inject(method = "extractRenderState", at = @At("TAIL"))
     private void p2pc$drawRows(
             net.minecraft.client.gui.GuiGraphicsExtractor graphics,
             int mouseX,
@@ -38,7 +38,7 @@ public abstract class SocialInteractionsScreenMixin {
         SocialScreenBadge.draw(graphics, (net.minecraft.client.gui.screens.Screen) (Object) this);
         GateHostPanel.draw(graphics, (net.minecraft.client.gui.screens.Screen) (Object) this);
     }
-    //?}
+    *///?}
 
     /** 界面初始化完成后挂上审批按钮（默认隐藏，队列非空时才显示）。 */
     @Inject(method = "init", at = @At("TAIL"))

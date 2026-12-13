@@ -41,19 +41,19 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 				.register(client -> LanAnnouncer.tick());
 		// 1.21.11 起旧的 HudRenderCallback 被 HudElementRegistry 取代。
 		//? if <1.21.11 {
-		/*net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT
+		net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT
 				.register(NetworkStatusHud.INSTANCE);
-		*///?} else {
-		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
+		//?} else {
+		/*net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
 				net.minecraft.resources.Identifier.fromNamespaceAndPath("p2pc", "network_status_icons"),
 				NetworkStatusHud.INSTANCE);
-		//?}
+		*///?}
 		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT
 				.register((client, screen, scaledWidth, scaledHeight) -> onScreenInit(screen));
 		//?} else {
 		/*//? if neoforge {
 		/^//? if <26.3 {
-		/^// NeoForge 21.x 还是老总线：按事件类型 addListener(Consumer)。
+		// NeoForge 21.x 还是老总线：按事件类型 addListener(Consumer)。
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
 				(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> onDisconnect());
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
@@ -64,8 +64,8 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
 				(net.neoforged.neoforge.client.event.ScreenEvent.Init.Post event) -> onScreenInit(event.getScreen()));
 		a90pn.p2pc.net.GateHooks.registerClient();
-		^///?} else {
-		// NeoForge 26.x 的事件总线换了注册方式：addListener(Class, Consumer)。
+		//?} else {
+		/^// NeoForge 26.x 的事件总线换了注册方式：addListener(Class, Consumer)。
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
 				net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut.class,
 				event -> onDisconnect());
@@ -80,10 +80,10 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 				net.neoforged.neoforge.client.event.ScreenEvent.Init.Post.class,
 				event -> onScreenInit(event.getScreen()));
 		a90pn.p2pc.net.GateHooks.registerClient();
-		//?}
+		^///?}
 		^///?} else {
 		//? if <1.21.11 {
-		/^// Forge 1.21.1：老总线，事件按类型直接 addListener(Consumer)。HUD 覆盖层在 mod 总线上，见 initForgeModBus。
+		// Forge 1.21.1：老总线，事件按类型直接 addListener(Consumer)。HUD 覆盖层在 mod 总线上，见 initForgeModBus。
 		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
 				(net.minecraftforge.event.TickEvent.ClientTickEvent.Post event) -> LanAnnouncer.tick());
 		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
@@ -91,8 +91,8 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
 				(net.minecraftforge.client.event.ScreenEvent.Init.Post event) -> onScreenInit(event.getScreen()));
 		a90pn.p2pc.net.GateHooks.registerClient();
-		^///?} else {
-		// Forge 1.21.11 起总线是 7.x：每个事件类自己带静态 BUS 字段，直接 addListener(Consumer)。
+		//?} else {
+		/^// Forge 1.21.11 起总线是 7.x：每个事件类自己带静态 BUS 字段，直接 addListener(Consumer)。
 		net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut.BUS
 				.addListener(event -> onDisconnect());
 		net.minecraftforge.event.TickEvent.ClientTickEvent.Post.BUS
@@ -104,14 +104,14 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 		net.minecraftforge.client.event.AddGuiOverlayLayersEvent.BUS.addListener(event -> event.getLayeredDraw()
 				.add(net.minecraft.resources.Identifier.fromNamespaceAndPath("p2pc", "network_status_icons"),
 						(graphics, deltaTracker) -> NetworkStatusHud.INSTANCE.render(graphics)));
-		//?}
+		^///?}
 		//?}
 		*///?}
 	}
 
 	//? if forge {
 	/*//? if <1.21.11 {
-	/^/^*
+	/^*
 	 * Forge 1.21.1 专用：GUI 覆盖层的注册事件在 mod 总线上，只能通过 {@code @Mod} 构造器注入的
 	 * {@code IEventBus} 拿到。之后版本换成了每个事件类自带的静态 BUS，就不需要这个入口了。
 	 ^/
@@ -124,7 +124,7 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 		// 1.21（51.x）还没有 GUI 覆盖层注册事件：AddGuiOverlayLayersEvent 是从 1.21.1 才加的，
 		// 所以 1.21-forge 上这个方法是空实现，右上角不显示网络状态图标（其余功能不受影响）。
 	}
-	^///?}
+	//?}
 	*///?}
 
 	/** 断开服务器或退出世界时关闭隧道，否则管理器会持续 watch 并刷连接状态日志。 */

@@ -75,7 +75,7 @@ public class JoinUI extends BaseScreen {
     }
 
     //? if <1.21.11 {
-    /*@Override
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 257 || keyCode == 335) { // Enter / 小键盘 Enter
             this.submit();
@@ -83,8 +83,8 @@ public class JoinUI extends BaseScreen {
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         if (event.key() == 257 || event.key() == 335) { // Enter / 小键盘 Enter
             this.submit();
@@ -92,7 +92,7 @@ public class JoinUI extends BaseScreen {
         }
         return super.keyPressed(event);
     }
-    //?}
+    *///?}
 
     private void submit() {
         String code = this.codeBox.getValue().replaceAll("\\s+", "");

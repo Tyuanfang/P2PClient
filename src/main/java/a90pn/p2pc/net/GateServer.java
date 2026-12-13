@@ -172,24 +172,24 @@ public final class GateServer {
         // 失明 + 不能走 + 别人看不见：足够应付「先别乱跑」的需求，且不需要每 tick 干预。
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, Integer.MAX_VALUE, 1, false, false, false));
         //? if <1.21.11 {
-        /*player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Integer.MAX_VALUE, 250, false, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Integer.MAX_VALUE, 250, false, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.JUMP, Integer.MAX_VALUE, 128, false, false, false));
-        *///?} else {
-        player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, Integer.MAX_VALUE, 250, false, false, false));
+        //?} else {
+        /*player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, Integer.MAX_VALUE, 250, false, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, Integer.MAX_VALUE, 128, false, false, false));
-        //?}
+        *///?}
         player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, Integer.MAX_VALUE, 1, false, false, false));
     }
 
     private static void clearRestrictions(ServerPlayer player) {
         player.removeEffect(MobEffects.BLINDNESS);
         //? if <1.21.11 {
-        /*player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
         player.removeEffect(MobEffects.JUMP);
-        *///?} else {
-        player.removeEffect(MobEffects.SLOWNESS);
+        //?} else {
+        /*player.removeEffect(MobEffects.SLOWNESS);
         player.removeEffect(MobEffects.JUMP_BOOST);
-        //?}
+        *///?}
         player.removeEffect(MobEffects.INVISIBILITY);
     }
 

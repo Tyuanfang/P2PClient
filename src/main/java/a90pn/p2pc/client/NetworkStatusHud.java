@@ -24,10 +24,10 @@ import net.minecraft.client.gui.Font;
  */
 //? if fabric {
 //? if <1.21.11 {
-/*public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback {
-*///?} else {
-public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement {
-//?}
+public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback {
+//?} else {
+/*public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement {
+*///?}
 //?} else {
 /*public final class NetworkStatusHud {
 *///?}
@@ -70,24 +70,24 @@ public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.re
     /** Fabric 的 HUD 回调，只画图标，不拦截输入。 */
     //? if fabric {
     //? if <1.21.11 {
-    /*@Override
+    @Override
     public void onHudRender(net.minecraft.client.gui.GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
-    *///?} else {
-    //? if <26.3 {
-    /*@Override
+    //?} else {
+    /*//? if <26.3 {
+    @Override
     public void render(net.minecraft.client.gui.GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /^@Override
     public void extractRenderState(
             net.minecraft.client.gui.GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
-    //?}
-    //?}
+    ^///?}
+    *///?}
     //?}
 
     /** 直接绘制到给定的绘制对象（旧版本是 GuiGraphics，26.3 起是 GuiGraphicsExtractor）。 */

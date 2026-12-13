@@ -14,8 +14,8 @@ public class LanShareButton extends Button {
     // 1.21.11 起 AbstractButton.renderWidget 为 final，子类只能实现 renderContents（26.3 改名 extractContents）；
     // 手绘原版按钮底图并居中文字，与其他原版按钮保持一致。
     //? if >=1.21.11 {
-    //? if <26.3 {
-    /*@Override
+    /*//? if <26.3 {
+    @Override
     protected void renderContents(
             net.minecraft.client.gui.GuiGraphics guiGraphics,
             int mouseX,
@@ -30,8 +30,8 @@ public class LanShareButton extends Button {
                 this.getY() + (this.getHeight() - 8) / 2,
                 0xFFFFFF);
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /^@Override
     protected void extractContents(
             net.minecraft.client.gui.GuiGraphicsExtractor guiGraphics,
             int mouseX,
@@ -46,6 +46,6 @@ public class LanShareButton extends Button {
                 this.getY() + (this.getHeight() - 8) / 2,
                 0xFFFFFF);
     }
-    //?}
-    //?}
+    ^///?}
+    *///?}
 }

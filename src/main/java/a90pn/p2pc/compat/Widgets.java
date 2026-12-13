@@ -19,10 +19,10 @@ public final class Widgets {
     public static List<AbstractWidget> buttons(Screen screen) {
         //? if fabric {
         //? if <26.3 {
-        /*return net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen);
-        *///?} else {
-        return collect(screen);
-        //?}
+        return net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen);
+        //?} else {
+        /*return collect(screen);
+        *///?}
         //?} else {
         /*return collect(screen);
         *///?}
@@ -32,10 +32,10 @@ public final class Widgets {
     public static void add(Screen screen, AbstractWidget widget) {
         //? if fabric {
         //? if <26.3 {
-        /*net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(widget);
-        *///?} else {
-        addToChildren(screen, widget);
-        //?}
+        net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(widget);
+        //?} else {
+        /*addToChildren(screen, widget);
+        *///?}
         //?} else {
         /*addToChildren(screen, widget);
         *///?}

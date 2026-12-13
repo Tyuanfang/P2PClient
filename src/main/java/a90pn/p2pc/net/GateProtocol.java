@@ -33,10 +33,10 @@ public final class GateProtocol {
     /** 通道 id；1.21.11 起原版把 ResourceLocation 改名为 Identifier。 */
     public static Object id() {
         //? if <1.21.11 {
-        /*return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NAMESPACE, PATH);
-        *///?} else {
-        return net.minecraft.resources.Identifier.fromNamespaceAndPath(NAMESPACE, PATH);
-        //?}
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NAMESPACE, PATH);
+        //?} else {
+        /*return net.minecraft.resources.Identifier.fromNamespaceAndPath(NAMESPACE, PATH);
+        *///?}
     }
 
     public static String pack(String action) {

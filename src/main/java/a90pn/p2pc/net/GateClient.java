@@ -84,10 +84,10 @@ public final class GateClient {
     /** 退出当前世界；1.21.11 起无参 disconnect 被换成带原因的 disconnectFromWorld。 */
     private static void leave(Minecraft client, String reason) {
         //? if <1.21.11 {
-        /*client.disconnect();
-        *///?} else {
-        client.disconnectFromWorld(net.minecraft.network.chat.Component.literal(reason));
-        //?}
+        client.disconnect();
+        //?} else {
+        /*client.disconnectFromWorld(net.minecraft.network.chat.Component.literal(reason));
+        *///?}
     }
 
     private static void leaveServer(String reason) {

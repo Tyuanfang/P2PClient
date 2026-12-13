@@ -27,14 +27,14 @@ public final class Cycles {
             CycleButton.OnValueChange<T> onChange,
             T... values) {
         //? if <1.21.11 {
-        /*return CycleButton.builder(display)
+        return CycleButton.builder(display)
                 .withValues(values)
                 .withInitialValue(initial)
                 .create(x, y, width, height, label, onChange);
-        *///?} else {
-        return CycleButton.builder(display, initial)
+        //?} else {
+        /*return CycleButton.builder(display, initial)
                 .withValues(values)
                 .create(x, y, width, height, label, onChange);
-        //?}
+        *///?}
     }
 }
