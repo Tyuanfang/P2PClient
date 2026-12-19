@@ -33,6 +33,9 @@ public final class GateClient {
     /** 房主端：有新人进入待审核队列时，在右上角（HUD）挂一条提示。 */
     public static void notifyHostRequest(String name) {
         a90pn.p2pc.client.NetworkStatusHud.notify(Lang.s("p2pc.gate.pending", name));
+        Minecraft client = Minecraft.getInstance();
+        client.execute(() -> a90pn.p2pc.compat.Toast.show(
+                Lang.c("p2pc.host.label.gate"), Lang.c("p2pc.gate.toast", name)));
     }
 
     /** 收到房主端消息。 */

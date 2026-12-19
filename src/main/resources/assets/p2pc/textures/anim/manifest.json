@@ -12,8 +12,8 @@
       "file": "portal_swirl.png",
       "frameWidth": 32,
       "frameHeight": 48,
-      "frames": 8,
-      "frameMs": 80,
+      "frames": 32,
+      "frameMs": 50,
       "loop": true
     },
     {

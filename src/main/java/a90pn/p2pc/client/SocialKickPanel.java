@@ -3,9 +3,8 @@ package a90pn.p2pc.client;
 import a90pn.p2pc.client.ui.KickButton;
 import a90pn.p2pc.compat.Gfx;
 import a90pn.p2pc.mixin.AbstractSelectionListAccessor;
-import java.util.List;
-import java.util.UUID;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.social.PlayerEntry;
@@ -13,6 +12,9 @@ import net.minecraft.client.gui.screens.social.SocialInteractionsPlayerList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+
+import java.util.List;
+import java.util.UUID;
 
 /**
  * 社交界面玩家列表里的「踢出玩家」按钮。
@@ -23,8 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public final class SocialKickPanel {
     private static final int SIZE = 20;
-    /** 原版两个按钮在行右 −48 / −24，踢人按钮放在更左侧。 */
-    private static final int RIGHT_OFFSET = 72;
+    private static final int GAP = 4;
 
     private SocialKickPanel() {
     }
@@ -47,8 +48,6 @@ public final class SocialKickPanel {
         List<PlayerEntry> entries = list.children();
         int listTop = list.getY();
         int listBottom = listTop + list.getHeight();
-        int rowLeft = list.getRowLeft();
-        int rowRight = rowLeft + list.getRowWidth();
 
         boolean scissor = false;
         for (int index = 0; index < entries.size(); index++) {
@@ -62,9 +61,27 @@ public final class SocialKickPanel {
             }
             int rowTop = ((AbstractSelectionListAccessor) list).p2pc$rowTop(index);
             int rowBottom = ((AbstractSelectionListAccessor) list).p2pc$rowBottom(index);
-            int rowHeight = rowBottom - rowTop;
-            int x = rowRight - RIGHT_OFFSET;
-            int y = rowTop + (rowHeight - SIZE) / 2;
+
+            // 原版按钮（隐藏/举报）在 PlayerEntry.render(Content) 里把 x/y 设到行内，
+            // 不同版本 content 偏移不一样（1.21.11 多了 +2），直接拿它们的位置当锚点最稳。
+            int anchorX = Integer.MAX_VALUE;
+            int anchorY = Integer.MIN_VALUE;
+            for (GuiEventListener child : entry.children()) {
+                if (child instanceof KickButton) {
+                    continue;
+                }
+                if (child instanceof AbstractWidget widget
+                        && widget.getWidth() == SIZE
+                        && widget.getHeight() == SIZE) {
+                    anchorX = Math.min(anchorX, widget.getX());
+                    anchorY = Math.max(anchorY, widget.getY());
+                }
+            }
+            if (anchorX == Integer.MAX_VALUE) {
+                continue;
+            }
+            int x = anchorX - SIZE - GAP;
+            int y = anchorY;
 
             KickButton button = findButton(entry);
             if (button == null) {

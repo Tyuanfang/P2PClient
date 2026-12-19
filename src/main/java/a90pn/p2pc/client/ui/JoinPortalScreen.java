@@ -1,29 +1,28 @@
 package a90pn.p2pc.client.ui;
-import a90pn.p2pc.client.HostSettings;
-import a90pn.p2pc.client.Lang;
-
-import a90pn.p2pc.client.UiText;
 
 import a90pn.p2pc.P2PC;
 import a90pn.p2pc.Sculk.MassageKind;
 import a90pn.p2pc.Sculk.SculkManager;
 import a90pn.p2pc.Sculk.SculkStatues;
-import a90pn.p2pc.ffi.JoinConfig;
-import a90pn.p2pc.ffi.JoinOptions;
-import a90pn.p2pc.compat.Render;
-import net.minecraft.client.Minecraft;
+import a90pn.p2pc.client.HostSettings;
+import a90pn.p2pc.client.Lang;
+import a90pn.p2pc.client.UiText;
 import a90pn.p2pc.compat.BaseScreen;
 import a90pn.p2pc.compat.Gfx;
+import a90pn.p2pc.compat.Render;
+import a90pn.p2pc.compat.Time;
+import a90pn.p2pc.ffi.JoinConfig;
+import a90pn.p2pc.ffi.JoinOptions;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.util.Mth;
-import a90pn.p2pc.compat.Time;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -321,7 +320,7 @@ public class JoinPortalScreen extends BaseScreen {
         }
     }
 
-    /** 贴图版传送门：先播 {@link AnimSheet#PORTAL_BUILD}（20 帧逐块搭建），完成后换成 {@link AnimSheet#PORTAL_SWIRL} 循环漩涡。 */
+    /** 贴图版传送门：先播 {@link AnimSheet#PORTAL_BUILD}（20 帧逐块搭建），完成后换成 {@link AnimSheet#PORTAL_SWIRL} 循环（原版传送门贴图动画）。 */
     private void drawPortalSprite(Object guiGraphics, float block, float originX, float originY) {
         if (!this.spriteBuildStarted) {
             this.spriteBuildStarted = true;

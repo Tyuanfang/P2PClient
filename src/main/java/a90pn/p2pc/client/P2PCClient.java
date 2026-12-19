@@ -155,7 +155,7 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 			AbstractWidget anchor = buttons.size() > 1 ? buttons.get(1) : null;
 			int x = anchor != null ? anchor.getX() + anchor.getWidth() + 4 : screen.width / 2 + 104;
 			int y = anchor != null ? anchor.getY() : screen.height / 4 + 72;
-			buttons.add(new PearlButton(x, y, Component.empty(), Lang.c("p2pc.title.join"),
+			a90pn.p2pc.compat.Widgets.add(screen, new PearlButton(x, y, Component.empty(), Lang.c("p2pc.title.join"),
 					button -> a90pn.p2pc.compat.ScreenSwap.to(Minecraft.getInstance(), new JoinUI(Component.empty(), screen))));
 		} else if (screen instanceof PauseScreen && Minecraft.getInstance().getSingleplayerServer() != null) {
 			replaceShareToLanButton(screen);
@@ -165,6 +165,7 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 	/**
 	 * 用 P2PC 入口替换原版「对局域网开放」按钮，原位、原文字。
 	 * 世界已开放时原版会换成「举报玩家」（isPublished 分支），两种文字都要匹配，并改显示「管理房间」。
+	 * 26.3 起对局域网开放搬进了「世界选项」界面，暂停菜单里只剩「世界选项」按钮，该按钮同样作为入口替换。
 	 */
 	private static void replaceShareToLanButton(Screen screen) {
 		List<AbstractWidget> buttons = a90pn.p2pc.compat.Widgets.buttons(screen);
@@ -177,19 +178,22 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 		// 按自己的文案匹配会导致按钮被原版留下。
 		String expectedShare = Component.translatable("menu.shareToLan").getString();
 		String expectedReport = Component.translatable("menu.playerReporting").getString();
+		// 26.3 起新增的「世界选项」按钮（对局域网开放从暂停菜单搬进了这个界面）；
+		// 旧版本没有这个翻译键，getString() 返回键名本身，不会误匹配。
+		String expectedWorld = Component.translatable("options.worldOptions.button").getString();
 		for (AbstractWidget widget : buttons) {
 			if (!(widget instanceof Button)) {
 				continue;
 			}
 			String text = widget.getMessage().getString();
-			if (text.equals(expectedShare) || text.equals(expectedReport)) {
+			if (text.equals(expectedShare) || text.equals(expectedReport) || text.equals(expectedWorld)) {
 				// 隐藏原版按钮，避免点击穿透。
 				widget.visible = false;
 				widget.active = false;
 				boolean hosting = isHosting();
 				Component label = hosting ? Lang.c("p2pc.button.manage_room") : shareLabel;
-				buttons.add(new LanShareButton(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight(),
-						label, button -> openHostPanel(screen)));
+				a90pn.p2pc.compat.Widgets.add(screen, new LanShareButton(widget.getX(), widget.getY(), widget.getWidth(),
+						widget.getHeight(), label, button -> openHostPanel(screen)));
 				return;
 			}
 		}
@@ -205,7 +209,7 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 		if (y + 20 > screen.height - 8) {
 			return;
 		}
-		buttons.add(new LanShareButton(last.getX(), y, last.getWidth(), last.getHeight(),
+		a90pn.p2pc.compat.Widgets.add(screen, new LanShareButton(last.getX(), y, last.getWidth(), last.getHeight(),
 				Lang.c("p2pc.button.manage_room"), button -> openHostPanel(screen)));
 	}
 

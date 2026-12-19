@@ -5,13 +5,13 @@ import a90pn.p2pc.Sculk.SculkManager;
 import a90pn.p2pc.compat.Gfx;
 import a90pn.p2pc.ffi.ConnectionSnapshot;
 import a90pn.p2pc.ffi.TunnelStatus;
-import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsPlayerList;
 import net.minecraft.network.chat.Component;
+
+import java.util.List;
 
 /**
  * 社交界面里的 P2PC 连接列表项。
@@ -23,6 +23,7 @@ public final class SocialScreenBadge {
     /** 行高，与原版列表 itemHeight 对齐。 */
     private static final int ROW_HEIGHT = 20;
     private static final int PADDING_X = 6;
+    private static final int TAG_GAP = 6;
     private static final int ROW_BG = 0xC0100010;
     private static final int ROW_BG_ALT = 0xC02A1A3A;
 
@@ -52,8 +53,9 @@ public final class SocialScreenBadge {
             return;
         }
 
-        int left = playerList.getX();
-        int width = playerList.getWidth();
+        // 列表控件本身是整屏宽（背景贴图铺满整屏），真正的玩家列在中列，用 rowLeft/rowWidth。
+        int left = playerList.getRowLeft();
+        int width = playerList.getRowWidth();
         int bottom = playerList.getY() + playerList.getHeight();
 
         SculkManager manager = P2PC.manager();
@@ -79,17 +81,35 @@ public final class SocialScreenBadge {
         }
     }
 
-    /** 画一行：左侧名字，右侧连接类型与延迟。 */
+    /** 画一行：左侧名字，右侧连接类型与延迟（都按文字宽度右对齐，不依赖固定偏移）。 */
     private static void drawRow(Object graphics, Minecraft minecraft, int left, int width, int y, int background,
                                 String name, String tag, String rtt) {
         Gfx.fill(graphics, left, y, left + width, y + ROW_HEIGHT - 1, background);
-        Gfx.text(graphics, minecraft.font, Component.literal(name), left + PADDING_X, y + 6, 0xFFFFFFFF);
+        int right = left + width - PADDING_X;
+
+        int rttWidth = rtt.isEmpty() ? 0 : minecraft.font.width(rtt);
+        int rttX = right - rttWidth;
+        int tagRight = rtt.isEmpty() ? right : rttX - TAG_GAP;
+        int tagWidth = tag.isEmpty() ? 0 : minecraft.font.width(tag);
+        int tagX = tagRight - tagWidth;
+
+        // 名字太宽（窄窗口 / 大 GUI 缩放）时按宽度截断，避免压到右侧的连接类型和延迟。
+        int nameMaxWidth = Math.max(0, (tag.isEmpty() ? rttX : tagX) - TAG_GAP - (left + PADDING_X));
+        String shownName = name;
+        if (minecraft.font.width(shownName) > nameMaxWidth) {
+            shownName = minecraft.font.plainSubstrByWidth(name, Math.max(0, nameMaxWidth - minecraft.font.width("…")));
+            if (!shownName.isEmpty()) {
+                shownName = shownName + "…";
+            }
+        }
+
+        Gfx.text(graphics, minecraft.font, Component.literal(shownName), left + PADDING_X, y + 6, 0xFFFFFFFF);
         if (!tag.isEmpty()) {
-            Gfx.text(graphics, minecraft.font, Component.literal(tag),
-                    left + width - 72, y + 6, Lang.s("p2pc.connection.relay").equals(tag) ? 0xFFFFAA00 : 0xFF55FF55);
+            Gfx.text(graphics, minecraft.font, Component.literal(tag), tagX, y + 6,
+                    Lang.s("p2pc.connection.relay").equals(tag) ? 0xFFFFAA00 : 0xFF55FF55);
         }
         if (!rtt.isEmpty()) {
-            Gfx.text(graphics, minecraft.font, Component.literal(rtt), left + width - 40, y + 6, 0xFFAAAAAA);
+            Gfx.text(graphics, minecraft.font, Component.literal(rtt), rttX, y + 6, 0xFFAAAAAA);
         }
     }
 

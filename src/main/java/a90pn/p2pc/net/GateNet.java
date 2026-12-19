@@ -49,20 +49,23 @@ public final class GateNet {
         *///?}
         //?}
         //? if forge {
-        /*CHANNEL.messageBuilder(GatePayload.class, 0)
-                .encoder((payload, buffer) -> GatePayload.encode(payload, buffer))
-                .decoder(GatePayload::decode)
-                .consumerMainThread((payload, context) -> {
-                    if (context.isServerSide()) {
-                        ServerPlayer player = context.getSender();
-                        if (player != null) {
-                            GateServer.onClientMessage(player, payload.body());
-                        }
-                    } else {
-                        GateClient.onHostMessage(payload.body());
+        /*// 1.21 起 messageBuilder 已弃用，改用新的 SimpleConnection 协议写法。
+        CHANNEL.play(protocol -> {
+            net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, GatePayload> codec =
+                    net.minecraft.network.codec.StreamCodec.of(
+                            (buffer, payload) -> GatePayload.encode(payload, buffer),
+                            GatePayload::decode);
+            protocol.bidirectional(flow -> flow.addMain(GatePayload.class, codec, (payload, context) -> {
+                if (context.isServerSide()) {
+                    ServerPlayer player = context.getSender();
+                    if (player != null) {
+                        GateServer.onClientMessage(player, payload.body());
                     }
-                })
-                .add();
+                } else {
+                    GateClient.onHostMessage(payload.body());
+                }
+            }));
+        });
         *///?}
     }
 

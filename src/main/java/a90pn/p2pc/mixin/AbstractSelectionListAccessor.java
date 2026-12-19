@@ -15,4 +15,13 @@ public interface AbstractSelectionListAccessor {
 
     @Invoker("getRowBottom")
     int p2pc$rowBottom(int index);
+
+    /** 原版列表底纹（protected）：1.21.x 是 renderListBackground，26.3 叫 extractListBackground。 */
+    //? if <26.3 {
+    @Invoker("renderListBackground")
+    void p2pc$renderListBackground(net.minecraft.client.gui.GuiGraphics graphics);
+    //?} else {
+    /*@Invoker("extractListBackground")
+    void p2pc$renderListBackground(net.minecraft.client.gui.GuiGraphicsExtractor graphics);
+    *///?}
 }

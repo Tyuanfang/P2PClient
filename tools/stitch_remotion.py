@@ -23,7 +23,7 @@ ANIM = ROOT / "src" / "main" / "resources" / "assets" / "p2pc" / "textures" / "a
 # (帧目录, 帧宽, 帧高, 输出文件名, 帧数, 每帧毫秒)
 JOBS = [
     ("portal_build", 64, 80, "portal_build.png", 20, 60),
-    ("portal_swirl", 32, 48, "portal_swirl.png", 8, 80),
+    ("portal_swirl", 32, 48, "portal_swirl.png", 32, 50),
 ]
 
 CHANNELS = "RGBA"

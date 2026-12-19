@@ -40,4 +40,30 @@ public abstract class BaseScreen extends Screen {
 
     /** 在原版背景与控件之后绘制本界面的内容。 */
     protected abstract void drawContents(Object graphics, int mouseX, int mouseY, float partialTick);
+
+    //? if <1.21.11 {
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        boolean handled = super.mouseClicked(mouseX, mouseY, button);
+        this.releaseButtonFocus();
+        return handled;
+    }
+    //?} else {
+    /*@Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        boolean handled = super.mouseClicked(event, doubleClick);
+        this.releaseButtonFocus();
+        return handled;
+    }
+    *///?}
+
+    /**
+     * 原版点过按钮后会把按钮设为键盘焦点，鼠标移开后按钮仍按「悬停或聚焦」高亮。
+     * 点完立即释放按钮焦点（输入框等控件不受影响），按钮就只随鼠标悬停高亮。
+     */
+    private void releaseButtonFocus() {
+        if (this.getFocused() instanceof net.minecraft.client.gui.components.AbstractButton) {
+            this.setFocused(null);
+        }
+    }
 }

@@ -1,9 +1,11 @@
 package a90pn.p2pc.compat;
 
-import java.util.ArrayList;
-import java.util.List;
+import a90pn.p2pc.mixin.ScreenAccessor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 取一个界面上已经加进去的控件列表，或者往里加控件。
@@ -28,24 +30,9 @@ public final class Widgets {
         *///?}
     }
 
-    /** 把一个控件加到界面上（绕开 {@code Screen#addRenderableWidget} 的 protected 访问）。 */
+    /** 通过原版 {@code Screen#addRenderableWidget} 把控件加到界面上（会进 renderables，自动绘制与点击）。 */
     public static void add(Screen screen, AbstractWidget widget) {
-        //? if fabric {
-        //? if <26.3 {
-        net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(widget);
-        //?} else {
-        /*addToChildren(screen, widget);
-        *///?}
-        //?} else {
-        /*addToChildren(screen, widget);
-        *///?}
-    }
-
-    private static void addToChildren(Screen screen, AbstractWidget widget) {
-        List<?> children = screen.children();
-        @SuppressWarnings("unchecked")
-        List<Object> raw = (List<Object>) children;
-        raw.add(widget);
+        ((ScreenAccessor) screen).p2pc$addRenderableWidget(widget);
     }
 
     /** 从原版 children() 里收集控件。 */

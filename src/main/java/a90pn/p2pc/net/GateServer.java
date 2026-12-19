@@ -2,17 +2,12 @@ package a90pn.p2pc.net;
 
 import a90pn.p2pc.client.HostSettings;
 import a90pn.p2pc.client.Lang;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+
+import java.util.*;
 
 /**
  * 房主侧的加入验证闸门。
@@ -50,6 +45,17 @@ public final class GateServer {
         if (!HostSettings.gateEnabled()) {
             return;
         }
+        // 本地玩家（单人存档的主人 / 房主本人）不经过加入验证，否则进自己存档也会被当成申请者。
+        // 1.21.11 起 isSingleplayerOwner 的参数从 GameProfile 换成了 NameAndId。
+        //? if <1.21.11 {
+        if (server.isSingleplayerOwner(player.getGameProfile())) {
+            return;
+        }
+        //?} else {
+        /*if (server.isSingleplayerOwner(player.nameAndId())) {
+            return;
+        }
+        *///?}
         UUID id = player.getUUID();
         approved.remove(id);
         queue.removeIf(entry -> entry.id.equals(id));

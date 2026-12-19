@@ -2,7 +2,6 @@ package a90pn.p2pc.client.ui;
 
 import a90pn.p2pc.compat.Textures;
 import a90pn.p2pc.compat.Time;
-import net.minecraft.client.Minecraft;
 
 /**
  * 横向 sprite sheet 播放器：把「N 帧并排」的 PNG 按时间切帧绘制到 GUI。
@@ -13,9 +12,9 @@ public final class AnimSheet {
     /** 传送门逐块搭建：20 帧，每帧 4×5 个 16px 方块（tools/anim/remotion 渲染）。 */
     public static final AnimSheet PORTAL_BUILD = new AnimSheet(
             "p2pc:textures/anim/portal_build.png", 64, 80, 20, 60, false);
-    /** 传送门内部紫漩涡：8 帧循环。 */
+    /** 传送门内部：原版 nether_portal 贴图，32 帧循环（每帧 50ms，平铺 2×3）。 */
     public static final AnimSheet PORTAL_SWIRL = new AnimSheet(
-            "p2pc:textures/anim/portal_swirl.png", 32, 48, 8, 80, true);
+            "p2pc:textures/anim/portal_swirl.png", 32, 48, 32, 50, true);
     /** TNT 点燃下坠：10 帧，放完停在最后一帧。 */
     public static final AnimSheet TNT_FUSE = new AnimSheet(
             "p2pc:textures/anim/tnt_fuse.png", 32, 32, 10, 60, false);

@@ -229,6 +229,16 @@ public class SculkManager {
         }
     }
 
+    /** 哪些 ERROR 代表隧道已经无法继续，而不是单个连接/accept 失败。 */
+    private static boolean isTerminalError(TunnelEvent tunnelEvent) {
+        if (tunnelEvent.category() == ErrorCategory.AUTHORIZATION_DENIED) {
+            return true;
+        }
+        String message = tunnelEvent.message();
+        return message != null
+                && (message.startsWith("reconnect timed out") || message.startsWith("host loop ended"));
+    }
+
     /** 把一条 {@link TunnelUpdate} 翻译成界面事件。 */
     private void handleUpdate(TunnelUpdate tunnelUpdate, ClientEvent event) {
         if (tunnelUpdate == null) {
@@ -273,7 +283,9 @@ public class SculkManager {
             case DISCONNECTED -> {
                 logger.warn("连接断开 {} 原因 {}", tunnelEvent.remoteId(), tunnelEvent.reason());
                 emit(event, MassageKind.WARNING, Lang.s("p2pc.status.disconnected"), tunnelEvent.reason());
-                closeAsync();
+                // 不要立刻关隧道：core 会按 JoinConfig.reconnectTimeoutMs 自动重连
+                // （RECONNECTING → RECONNECTED）；重连超时或被拒绝时 core 会再发一个 ERROR，
+                // 由下面的 ERROR 分支判断是否收尾。宿主侧不会发 DISCONNECTED。
             }
             case PATH_CHANGED -> {
                 boolean relay = tunnelEvent.isRelay();
@@ -291,7 +303,11 @@ public class SculkManager {
             }
             case RECONNECTING -> {
                 Long wait = tunnelEvent.retryInMs();
-                logger.warn("重连中 attempt={} 下次{}ms后", tunnelEvent.attempt(), wait);
+                if (wait != null) {
+                    logger.warn("重连中 attempt={} 下次{}ms后", tunnelEvent.attempt(), wait);
+                } else {
+                    logger.warn("重连中 attempt={}", tunnelEvent.attempt());
+                }
                 emit(event, MassageKind.WARNING, Lang.s("p2pc.status.reconnecting"), Lang.s("p2pc.status.attempt", tunnelEvent.attempt())
                         + (wait != null ? Lang.s("p2pc.status.retry_after", wait) : ""));
             }
@@ -310,7 +326,12 @@ public class SculkManager {
             case ERROR -> {
                 logger.error("隧道错误[{}]：{}", tunnelEvent.category(), tunnelEvent.message());
                 emit(event, MassageKind.ERROR, Lang.s("p2pc.status.tunnel_error"), tunnelEvent.message());
-                closeAsync();
+                // sculk 的 ERROR 事件多数是单个连接/单次 accept 失败，隧道本身仍然可用，
+                // 不能因此关掉整条隧道（否则一个坏包就能把整房人踢下线）。
+                // 只有重连超时、被重新拒绝或 host 主循环结束才是终态。
+                if (isTerminalError(tunnelEvent)) {
+                    closeAsync();
+                }
             }
         }
     }

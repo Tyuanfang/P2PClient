@@ -1,4 +1,4 @@
-import { OBSIDIAN_RGB } from "./obsidianPixels";
+import {OBSIDIAN_RGB} from "./obsidianPixels";
 
 const WIDTH = 16;
 
@@ -65,24 +65,16 @@ export class Raster {
   /**
    * Draw the obsidian block texture into (x,y,w,h).
    * `drawH` may be shorter than 16 to fake the landing squash.
-   * `row`/`col` are the grid cell; they drive per-block texture rotation and a
-   * little light variance so a wall of identical tiles does not read as a decal.
+   * Every block uses the texture in the same orientation (as in vanilla);
+   * only a tiny brightness variance per grid cell keeps the wall from reading
+   * like a flat decal.
    */
   obsidianBlock(x: number, y: number, drawH: number, row: number, col: number): void {
-    const rot = Math.floor(hash2(col, row, 3) * 4);
-    const flip = hash2(col, row, 9) > 0.5;
     const light = (1.26 - 0.04 * row) * (0.93 + 0.14 * hash2(col, row, 5));
     for (let ty = 0; ty < drawH; ty++) {
-      const syBase = Math.min(15, Math.floor((ty * 16) / drawH));
+      const sy = Math.min(15, Math.floor((ty * 16) / drawH));
       for (let tx = 0; tx < WIDTH; tx++) {
-        let sx = flip ? 15 - tx : tx;
-        let sy = syBase;
-        for (let i = 0; i < rot; i++) {
-          const tmp = sx;
-          sx = 15 - sy;
-          sy = tmp;
-        }
-        const i3 = (sy * 16 + sx) * 3;
+        const i3 = (sy * 16 + tx) * 3;
         // bevel in screen space: lit top/left, shaded bottom/right
         let f = light;
         if (ty === 0) f *= 1.18;

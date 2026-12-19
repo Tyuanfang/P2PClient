@@ -1,13 +1,13 @@
-import React, { useLayoutEffect, useRef } from "react";
-import { useCurrentFrame, useVideoConfig } from "remotion";
-import { Raster, clamp01 } from "./scene/pixels";
-import { SWIRL_PALETTE, swirlLevel } from "./scene/portal";
+import React, {useLayoutEffect, useRef} from "react";
+import {useCurrentFrame, useVideoConfig} from "remotion";
+import {clamp01, Raster} from "./scene/pixels";
+import {portalRgb} from "./scene/portal";
 
 /**
  * Portal build-up: 14 obsidian blocks drop into place (clockwise, starting at
  * the bottom-left corner), each landing with a squash and a dust burst, then the
- * frame ignites from the inside out and settles on swirl frame 0 so the Java
- * side can hand over to the looping portal_swirl sheet without a visual pop.
+ * frame ignites from the inside out and settles on vanilla portal frame 0 so the
+ * Java side can hand over to the looping portal_swirl sheet without a visual pop.
  */
 
 const COLS = 4;
@@ -86,8 +86,7 @@ function renderBuild(ras: Raster, frame: number): void {
         const rr = Math.hypot(du, dv) / 1.04;
         const cover = p * 1.45;
         if (rr > cover) continue;
-        const lvl = swirlLevel(x, y, INTERIOR.w, INTERIOR.h, 0);
-        const c = SWIRL_PALETTE[lvl];
+        const c = portalRgb(0, x, y);
         // leading edge of the ignition front glows a touch hotter; off on the
         // final frame so it matches swirl frame 0 exactly
         const edge = p < 0.999 && rr > cover - 0.18 ? 1.25 : 1.0;

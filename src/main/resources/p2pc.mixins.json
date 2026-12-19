@@ -4,9 +4,11 @@
   "package": "a90pn.p2pc.mixin",
   "compatibilityLevel": "${mixinJavaLevel}",
   "client": [
-    "SocialInteractionsScreenMixin",
     "AbstractSelectionListAccessor",
-    "GuiHudMixin"
+    "GuiHudMixin",
+    "ScreenAccessor",
+    "SocialInteractionsScreenAccessor",
+    "SocialInteractionsScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

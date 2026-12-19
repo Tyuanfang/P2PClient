@@ -1,20 +1,17 @@
-import React, { useLayoutEffect, useRef } from "react";
-import { useCurrentFrame, useVideoConfig } from "remotion";
-import { Raster } from "./scene/pixels";
-import { SWIRL_PALETTE, swirlLevel } from "./scene/portal";
+import React, {useLayoutEffect, useRef} from "react";
+import {useCurrentFrame, useVideoConfig} from "remotion";
+import {Raster} from "./scene/pixels";
+import {portalRgb, SWIRL_FRAMES} from "./scene/portal";
 
 /**
- * The looping portal interior. 8 frames, every pixel recomputed from the swirl
- * energy field, quantised onto the 8-step purple ramp. Frame 0 is exactly the
- * state PortalBuild settles on, so the two sheets cut together seamlessly.
+ * 门内表面：原版 nether_portal.png 的 32 帧动画（16x16 平铺 2x3）。
+ * 帧 0 就是 PortalBuild 点亮完停住的那一帧，两张表可以无缝切换。
  */
-const SWIRL_FRAMES = 8;
-
 const renderSwirl = (ras: Raster, frame: number): void => {
   const f = ((frame % SWIRL_FRAMES) + SWIRL_FRAMES) % SWIRL_FRAMES;
   for (let y = 0; y < ras.h; y++) {
     for (let x = 0; x < ras.w; x++) {
-      const c = SWIRL_PALETTE[swirlLevel(x, y, ras.w, ras.h, f)];
+      const c = portalRgb(f, x, y);
       ras.set(x, y, c[0], c[1], c[2]);
     }
   }
