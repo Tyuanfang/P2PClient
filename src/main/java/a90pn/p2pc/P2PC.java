@@ -19,7 +19,7 @@ public class P2PC {
 /*@net.minecraftforge.fml.common.Mod("p2pc")
 public class P2PC {
 	//? if <1.21.11 {
-	// Forge 1.21.1 的 GUI 覆盖层事件挂在 mod 总线上，只有构造器能拿到 IEventBus。
+	/^// Forge 1.21.1 的 GUI 覆盖层事件挂在 mod 总线上，只有构造器能拿到 IEventBus。
 	// FML 的 FMLModContainer 只接受 (FMLJavaModLoadingContext) 或 () 两种构造器，不能直接写 IEventBus。
 	public P2PC(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext context) {
 		P2PC.bootstrap();
@@ -28,14 +28,14 @@ public class P2PC {
 			a90pn.p2pc.client.P2PCClient.initForgeModBus(context.getModEventBus());
 		}
 	}
-	//?} else {
-	/^public P2PC() {
+	^///?} else {
+	public P2PC() {
 		P2PC.bootstrap();
 		if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT) {
 			a90pn.p2pc.client.P2PCClient.init();
 		}
 	}
-	^///?}
+	//?}
 *///?}
 //?}
 	public static final String MOD_ID = "p2pc";
@@ -49,10 +49,10 @@ public class P2PC {
 		*///?}
 		// 客户端钩子（界面注入、HUD、tick）只在客户端加载器里注册。
 		//? if <1.21.11 {
-		if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
-		//?} else {
-		/*if (net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) {
-		*///?}
+		/*if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+		*///?} else {
+		if (net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) {
+		//?}
 			a90pn.p2pc.client.P2PCClient.init();
 		}
 	}

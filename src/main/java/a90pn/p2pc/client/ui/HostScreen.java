@@ -18,8 +18,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -138,16 +138,16 @@ public class HostScreen extends BaseScreen {
         this.inviteBox.setHint(Lang.c("p2pc.host.invite_hint").withStyle(ChatFormatting.GRAY));
         this.addRenderableWidget(this.inviteBox);
 
-        this.copyButton = Button.builder(Lang.c("p2pc.host.copy"), button -> this.copyInvite())
+        this.copyButton = Button.builder(Lang.c("p2pc.host.copy"), _ -> this.copyInvite())
                 .bounds(x, this.copyY, WIDGET_WIDTH, 20)
                 .build();
         this.copyButton.active = false;
         this.addRenderableWidget(this.copyButton);
-        this.backButton = Button.builder(CommonComponents.GUI_BACK, button -> this.onClose())
+        this.backButton = Button.builder(CommonComponents.GUI_BACK, _ -> this.onClose())
                 .bounds(x, this.backY, WIDGET_WIDTH, 20)
                 .build();
         this.addRenderableWidget(this.backButton);
-        this.stopButton = Button.builder(Lang.c("p2pc.host.stop"), button -> this.stopRoom())
+        this.stopButton = Button.builder(Lang.c("p2pc.host.stop"), _ -> this.stopRoom())
                 .bounds(x, this.stopY, WIDGET_WIDTH, 20)
                 .build();
         this.addRenderableWidget(this.stopButton);
@@ -160,6 +160,9 @@ public class HostScreen extends BaseScreen {
                 if (uri != null && !uri.isEmpty()) {
                     this.inviteBox.setValue(uri);
                     this.copyButton.active = true;
+                    // 重进界面时房间早已就绪：直接显示就绪状态，不要停在默认的「正在创建隧道…」。
+                    this.statusText = Lang.c("p2pc.host.ready");
+                    this.statusColor = 0x55FF55;
                 }
             }
         }
@@ -261,14 +264,24 @@ public class HostScreen extends BaseScreen {
         // 隧道错误详情可能很长：按窗口宽度换行（最多 3 行，超出加省略号），
         // 并把状态区以下的文字和按钮整体下移，避免横向溢出被裁切或压到别的控件。
         int maxTextWidth = Math.max(120, this.width - 40);
-        List<FormattedCharSequence> wrapped = this.font.split(this.statusText, maxTextWidth);
-        int lineCount = Math.max(1, Math.min(wrapped.size(), MAX_STATUS_LINES));
-        for (int i = 0; i < lineCount; i++) {
-            String line = wrapped.get(i).getString();
-            if (i == lineCount - 1 && wrapped.size() > lineCount) {
-                line = this.font.plainSubstrByWidth(line, Math.max(0, maxTextWidth - this.font.width("…"))) + "…";
+        List<String> statusLines = new ArrayList<>();
+        String remaining = this.statusText.getString();
+        while (!remaining.isEmpty() && statusLines.size() < MAX_STATUS_LINES) {
+            String chunk = this.font.plainSubstrByWidth(remaining, maxTextWidth);
+            if (chunk.isEmpty()) {
+                chunk = remaining.substring(0, 1);
             }
-            Gfx.centeredText(guiGraphics, this.font, line, this.width / 2,
+            int used = chunk.length();
+            if (statusLines.size() == MAX_STATUS_LINES - 1 && used < remaining.length()) {
+                chunk = this.font.plainSubstrByWidth(remaining,
+                        Math.max(0, maxTextWidth - this.font.width("…"))) + "…";
+            }
+            statusLines.add(chunk);
+            remaining = remaining.substring(used);
+        }
+        int lineCount = Math.max(1, statusLines.size());
+        for (int i = 0; i < statusLines.size(); i++) {
+            Gfx.centeredText(guiGraphics, this.font, statusLines.get(i), this.width / 2,
                     this.statusY + i * STATUS_LINE_HEIGHT, this.statusColor);
         }
         this.playersY = this.statusY + lineCount * STATUS_LINE_HEIGHT + 2;

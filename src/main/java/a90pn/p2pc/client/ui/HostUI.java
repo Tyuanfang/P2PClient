@@ -42,6 +42,8 @@ public class HostUI extends BaseScreen {
     private static final int CREATE_Y = 176;
     private static final int BACK_Y = 200;
     private static final int HINT_Y = 226;
+    /** 小窗口下的压缩布局总高（GUI 高 < 280 时启用）。 */
+    private static final int COMPACT_CONTENT_HEIGHT = 200;
 
     private final Screen parent;
 
@@ -58,6 +60,17 @@ public class HostUI extends BaseScreen {
     private int leftX;
     private int rightX;
     private int top;
+    private int labelRow1Y;
+    private int row1Y;
+    private int labelRow2Y;
+    private int row2Y;
+    private int sectionY;
+    private int labelRow3Y;
+    private int row3Y;
+    private int row4Y;
+    private int createY;
+    private int backY;
+    private int hintY;
 
     public HostUI(Component title, Screen parent) {
         super(title);
@@ -75,24 +88,52 @@ public class HostUI extends BaseScreen {
         int total = COLUMN * 2 + GAP;
         this.leftX = this.width / 2 - total / 2;
         this.rightX = this.leftX + COLUMN + GAP;
-        this.top = Math.max(6, (this.height - CONTENT_HEIGHT) / 2);
+        boolean compact = this.height < 280;
+        int contentHeight = compact ? COMPACT_CONTENT_HEIGHT : CONTENT_HEIGHT;
+        this.top = Math.max(4, (this.height - contentHeight) / 2);
+        if (compact) {
+            // 小窗口（858×540 窗口时 GUI 高约 270）：压缩行距，底部提示才不会被窗口裁掉。
+            this.labelRow1Y = this.top + 12;
+            this.row1Y = this.top + 22;
+            this.labelRow2Y = this.top + 44;
+            this.row2Y = this.top + 54;
+            this.sectionY = this.top + 78;
+            this.labelRow3Y = this.top + 88;
+            this.row3Y = this.top + 98;
+            this.row4Y = this.top + 120;
+            this.createY = this.top + 146;
+            this.backY = this.top + 168;
+            this.hintY = this.top + 192;
+        } else {
+            this.labelRow1Y = this.top + LABEL_ROW1_Y;
+            this.row1Y = this.top + ROW1_Y;
+            this.labelRow2Y = this.top + LABEL_ROW2_Y;
+            this.row2Y = this.top + ROW2_Y;
+            this.sectionY = this.top + SECTION_Y;
+            this.labelRow3Y = this.top + LABEL_ROW3_Y;
+            this.row3Y = this.top + ROW3_Y;
+            this.row4Y = this.top + ROW4_Y;
+            this.createY = this.top + CREATE_Y;
+            this.backY = this.top + BACK_Y;
+            this.hintY = this.top + HINT_Y;
+        }
 
         this.addRenderableWidget(Cycles.cycle(this::gameModeName, this.gameMode,
-                this.leftX, this.top + ROW1_Y, COLUMN, 20, Lang.c("p2pc.host.label.gamemode"),
+                this.leftX, this.row1Y, COLUMN, 20, Lang.c("p2pc.host.label.gamemode"),
                 (button, value) -> this.gameMode = value,
                 GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE, GameType.SPECTATOR));
 
         this.addRenderableWidget(CycleButton.onOffBuilder(this.allowCheats)
-                .create(this.rightX, this.top + ROW1_Y, COLUMN, 20, Lang.c("p2pc.host.label.cheats"),
+                .create(this.rightX, this.row1Y, COLUMN, 20, Lang.c("p2pc.host.label.cheats"),
                         (button, value) -> this.allowCheats = value));
 
-        this.portBox = new EditBox(this.font, this.leftX, this.top + ROW2_Y, COLUMN, 20, Lang.c("p2pc.host.label.port"));
+        this.portBox = new EditBox(this.font, this.leftX, this.row2Y, COLUMN, 20, Lang.c("p2pc.host.label.port"));
         this.portBox.setMaxLength(5);
         this.portBox.setValue(Integer.toString(HostSettings.lastPort()));
         a90pn.p2pc.compat.Fields.digitsOnly(this.portBox, 5);
         this.addRenderableWidget(this.portBox);
 
-        this.motdBox = new EditBox(this.font, this.rightX, this.top + ROW2_Y, COLUMN, 20,
+        this.motdBox = new EditBox(this.font, this.rightX, this.row2Y, COLUMN, 20,
                 Lang.c("p2pc.host.label.motd"));
         this.motdBox.setMaxLength(64);
         this.motdBox.setValue(HostSettings.motd());
@@ -103,25 +144,25 @@ public class HostUI extends BaseScreen {
                 .withTooltip(value -> net.minecraft.client.gui.components.Tooltip.create(value
                         ? Lang.c("p2pc.host.offline_on")
                         : Lang.c("p2pc.host.offline_off")))
-                .create(this.leftX, this.top + ROW3_Y, COLUMN, 20, Lang.c("p2pc.host.label.offline"),
+                .create(this.leftX, this.row3Y, COLUMN, 20, Lang.c("p2pc.host.label.offline"),
                         (button, value) -> this.offline = value));
 
         this.addRenderableWidget(CycleButton.onOffBuilder(this.pvp)
-                .create(this.rightX, this.top + ROW3_Y, COLUMN, 20, Lang.c("p2pc.host.label.pvp"),
+                .create(this.rightX, this.row3Y, COLUMN, 20, Lang.c("p2pc.host.label.pvp"),
                         (button, value) -> this.pvp = value));
 
         this.addRenderableWidget(CycleButton.onOffBuilder(this.gate)
                 .withTooltip(value -> net.minecraft.client.gui.components.Tooltip.create(value
                         ? Lang.c("p2pc.host.gate_on")
                         : Lang.c("p2pc.host.gate_off")))
-                .create(this.leftX, this.top + ROW4_Y, COLUMN, 20, Lang.c("p2pc.host.label.gate"),
+                .create(this.leftX, this.row4Y, COLUMN, 20, Lang.c("p2pc.host.label.gate"),
                         (button, value) -> this.gate = value));
 
         this.addRenderableWidget(Button.builder(Lang.c("p2pc.host.create"), button -> this.startRoom())
-                .bounds(this.width / 2 - 110, this.top + CREATE_Y, 220, 20)
+                .bounds(this.width / 2 - 110, this.createY, 220, 20)
                 .build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose())
-                .bounds(this.width / 2 - 110, this.top + BACK_Y, 220, 20)
+                .bounds(this.width / 2 - 110, this.backY, 220, 20)
                 .build());
     }
 
@@ -206,8 +247,8 @@ public class HostUI extends BaseScreen {
         server.setUsesAuthentication(!this.offline);
         // 1.21.11 起原版移除了 setPvpAllowed，该开关在新版本不生效
         //? if <1.21.11 {
-        server.setPvpAllowed(this.pvp);
-        //?}
+        /*server.setPvpAllowed(this.pvp);
+        *///?}
         server.setMotd(motd);
 
         HostSettings.setLastPort(actualPort);
@@ -234,18 +275,18 @@ public class HostUI extends BaseScreen {
 
         // 原版「对局域网开放」布局：标签在上、控件在下，两列对称。
         int label = 0xA0A0A0;
-        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.gamemode"), this.leftX, this.top + LABEL_ROW1_Y, label);
-        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.cheats"), this.rightX, this.top + LABEL_ROW1_Y, label);
-        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.port"), this.leftX, this.top + LABEL_ROW2_Y, label);
-        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.motd"), this.rightX, this.top + LABEL_ROW2_Y, label);
-        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.others"), this.leftX, this.top + SECTION_Y, 0xFFFFFF);
-        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.offline"), this.leftX, this.top + LABEL_ROW3_Y, label);
-        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.pvp"), this.rightX, this.top + LABEL_ROW3_Y, label);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.gamemode"), this.leftX, this.labelRow1Y, label);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.cheats"), this.rightX, this.labelRow1Y, label);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.port"), this.leftX, this.labelRow2Y, label);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.motd"), this.rightX, this.labelRow2Y, label);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.others"), this.leftX, this.sectionY, 0xFFFFFF);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.offline"), this.leftX, this.labelRow3Y, label);
+        Gfx.text(guiGraphics, this.font, Lang.s("p2pc.host.label.pvp"), this.rightX, this.labelRow3Y, label);
 
         boolean isError = System.currentTimeMillis() < this.errorUntil;
         String hint = isError ? this.errorText : Lang.s("p2pc.host.create_hint");
         Gfx.centeredText(guiGraphics, this.font, Component.literal(hint),
-                this.width / 2, this.top + HINT_Y, isError ? 0xFF5555 : 0x808080);
+                this.width / 2, this.hintY, isError ? 0xFF5555 : 0x808080);
     }
 
     @Override

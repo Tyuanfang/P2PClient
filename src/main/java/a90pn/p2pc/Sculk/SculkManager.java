@@ -324,8 +324,16 @@ public class SculkManager {
                 emit(event, MassageKind.ERROR, Lang.s("p2pc.status.token_failed"), tunnelEvent.message());
             }
             case ERROR -> {
-                logger.error("隧道错误[{}]：{}", tunnelEvent.category(), tunnelEvent.message());
-                emit(event, MassageKind.ERROR, Lang.s("p2pc.status.tunnel_error"), tunnelEvent.message());
+                // 单个连接 accept 失败（常见于网络噪声包导致的 authentication failed）不影响隧道，
+                // 只记日志，不把红字推到界面上吓人。
+                String message = tunnelEvent.message();
+                boolean acceptFailure = message != null && message.startsWith("accept host connection failed");
+                if (acceptFailure) {
+                    logger.warn("忽略单次连接失败：{}", message);
+                } else {
+                    logger.error("隧道错误[{}]：{}", tunnelEvent.category(), tunnelEvent.message());
+                    emit(event, MassageKind.ERROR, Lang.s("p2pc.status.tunnel_error"), tunnelEvent.message());
+                }
                 // sculk 的 ERROR 事件多数是单个连接/单次 accept 失败，隧道本身仍然可用，
                 // 不能因此关掉整条隧道（否则一个坏包就能把整房人踢下线）。
                 // 只有重连超时、被重新拒绝或 host 主循环结束才是终态。

@@ -48,27 +48,27 @@ public final class GateHooks {
         //?}
         //? if forge {
         /*//? if <1.21.11 {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+        /^net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) ->
                         playerJoined(event.getEntity()));
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) ->
                         playerLeft(event.getEntity()));
-        //?} else {
-        /^net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent.BUS.addListener(
+        ^///?} else {
+        net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent.BUS.addListener(
                 event -> playerJoined(event.getEntity()));
         net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(
                 event -> playerLeft(event.getEntity()));
-        ^///?}
+        //?}
         //? if <1.21.11 {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+        /^net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.event.TickEvent.ServerTickEvent.Post event) ->
                         GateServer.tick(event.getServer()));
-        //?} else if <26.3 {
-        /^net.minecraftforge.event.TickEvent.ServerTickEvent.Post.BUS.addListener(
+        ^///?} else if <26.3 {
+        net.minecraftforge.event.TickEvent.ServerTickEvent.Post.BUS.addListener(
                 // 1.21.11 的 Forge 事件改成了 record，访问器是 server()。
                 event -> GateServer.tick(event.server()));
-        ^///?} else {
+        //?} else {
         /^net.minecraftforge.event.TickEvent.LevelTickEvent.Post.BUS.addListener(
                 event -> {
                     // 26.3 的 Forge 去掉了 ServerTickEvent，用主世界 tick 代表服务端 tick。
@@ -92,10 +92,10 @@ public final class GateHooks {
         //? if neoforge {
         //? if <26.3 {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
-                (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) ->
+                (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn _) ->
                         GateClient.onJoinedServer());
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
-                (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) ->
+                (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut _) ->
                         GateClient.onDisconnected());
         //?} else {
         /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
@@ -108,18 +108,18 @@ public final class GateHooks {
         //?}
         //? if forge {
         /*//? if <1.21.11 {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+        /^net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) ->
                         GateClient.onJoinedServer());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) ->
                         GateClient.onDisconnected());
-        //?} else {
-        /^net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn.BUS.addListener(
+        ^///?} else {
+        net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn.BUS.addListener(
                 event -> GateClient.onJoinedServer());
         net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(
                 event -> GateClient.onDisconnected());
-        ^///?}
+        //?}
         *///?}
     }
 

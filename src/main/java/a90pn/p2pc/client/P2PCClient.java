@@ -38,13 +38,13 @@ public final class P2PCClient {
 				.register(client -> LanAnnouncer.tick());
 		// 1.21.11 起旧的 HudRenderCallback 被 HudElementRegistry 取代。
 		//? if <1.21.11 {
-		net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT
+		/^net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT
 				.register(NetworkStatusHud.INSTANCE);
-		//?} else {
-		/^net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
+		^///?} else {
+		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
 				net.minecraft.resources.Identifier.fromNamespaceAndPath("p2pc", "network_status_icons"),
 				NetworkStatusHud.INSTANCE);
-		^///?}
+		//?}
 		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT
 				.register((client, screen, scaledWidth, scaledHeight) -> onScreenInit(screen));
 		*///?} else {
@@ -80,7 +80,7 @@ public final class P2PCClient {
 		*///?}
 		//?} else {
 		/*//? if <1.21.11 {
-		// Forge 1.21.1：老总线，事件按类型直接 addListener(Consumer)。HUD 覆盖层在 mod 总线上，见 initForgeModBus。
+		/^// Forge 1.21.1：老总线，事件按类型直接 addListener(Consumer)。HUD 覆盖层在 mod 总线上，见 initForgeModBus。
 		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
 				(net.minecraftforge.event.TickEvent.ClientTickEvent.Post event) -> LanAnnouncer.tick());
 		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
@@ -88,8 +88,8 @@ public final class P2PCClient {
 		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
 				(net.minecraftforge.client.event.ScreenEvent.Init.Post event) -> onScreenInit(event.getScreen()));
 		a90pn.p2pc.net.GateHooks.registerClient();
-		//?} else {
-		/^// Forge 1.21.11 起总线是 7.x：每个事件类自己带静态 BUS 字段，直接 addListener(Consumer)。
+		^///?} else {
+		// Forge 1.21.11 起总线是 7.x：每个事件类自己带静态 BUS 字段，直接 addListener(Consumer)。
 		net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut.BUS
 				.addListener(event -> onDisconnect());
 		net.minecraftforge.event.TickEvent.ClientTickEvent.Post.BUS
@@ -101,14 +101,14 @@ public final class P2PCClient {
 		net.minecraftforge.client.event.AddGuiOverlayLayersEvent.BUS.addListener(event -> event.getLayeredDraw()
 				.add(net.minecraft.resources.Identifier.fromNamespaceAndPath("p2pc", "network_status_icons"),
 						(graphics, deltaTracker) -> NetworkStatusHud.INSTANCE.render(graphics)));
-		^///?}
+		//?}
 		*///?}
 		//?}
 	}
 
 	//? if forge {
 	/*//? if <1.21.11 {
-	/^*
+	/^/^*
 	 * Forge 1.21.1 专用：GUI 覆盖层的注册事件在 mod 总线上，只能通过 {@code @Mod} 构造器注入的
 	 * {@code IEventBus} 拿到。之后版本换成了每个事件类自带的静态 BUS，就不需要这个入口了。
 	 ^/
@@ -121,7 +121,7 @@ public final class P2PCClient {
 		// 1.21（51.x）还没有 GUI 覆盖层注册事件：AddGuiOverlayLayersEvent 是从 1.21.1 才加的，
 		// 所以 1.21-forge 上这个方法是空实现，右上角不显示网络状态图标（其余功能不受影响）。
 	}
-	//?}
+	^///?}
 	*///?}
 
 	/** 断开服务器或退出世界时关闭隧道，否则管理器会持续 watch 并刷连接状态日志。 */
@@ -152,7 +152,19 @@ public final class P2PCClient {
 				return;
 			}
 			// 与原版图标列同列：按钮列右边缘 +4px（对照「辅助功能设置」图标 317,192）。
-			AbstractWidget anchor = buttons.size() > 1 ? buttons.get(1) : null;
+			// 按文本找「多人游戏」按钮：NeoForge 会在主按钮前插入自己的小按钮（如 TW），
+			// 不能假定 buttons.get(1) 一定是多人游戏。
+			AbstractWidget anchor = null;
+			String expectedMultiplayer = Component.translatable("menu.multiplayer").getString();
+			for (AbstractWidget widget : buttons) {
+				if (widget instanceof Button && widget.getMessage().getString().equals(expectedMultiplayer)) {
+					anchor = widget;
+					break;
+				}
+			}
+			if (anchor == null && buttons.size() > 1) {
+				anchor = buttons.get(1);
+			}
 			int x = anchor != null ? anchor.getX() + anchor.getWidth() + 4 : screen.width / 2 + 104;
 			int y = anchor != null ? anchor.getY() : screen.height / 4 + 72;
 			a90pn.p2pc.compat.Widgets.add(screen, new PearlButton(x, y, Component.empty(), Lang.c("p2pc.title.join"),
@@ -210,13 +222,13 @@ public final class P2PCClient {
 			boolean hosting = isHosting();
 			Component label = hosting ? Lang.c("p2pc.button.manage_room") : shareLabel;
 			//? if <1.21.11 {
-			a90pn.p2pc.compat.Widgets.add(screen, new LanShareButton(widget.getX(), widget.getY(), widget.getWidth(),
+			/*a90pn.p2pc.compat.Widgets.add(screen, new LanShareButton(widget.getX(), widget.getY(), widget.getWidth(),
 					widget.getHeight(), label, button -> openHostPanel(screen)));
-			//?} else {
-			/*// 1.21.11 起暂停菜单改成两列窄按钮（98 宽），文字塞不下：换成末影珍珠图标按钮。
+			*///?} else {
+			// 1.21.11 起暂停菜单改成两列窄按钮（98 宽），文字塞不下：换成末影珍珠图标按钮。
 			a90pn.p2pc.compat.Widgets.add(screen, new PearlButton(widget.getX(), widget.getY(), label, label,
 					button -> openHostPanel(screen)));
-			*///?}
+			//?}
 			return;
 		}
 
@@ -232,12 +244,12 @@ public final class P2PCClient {
 			return;
 		}
 		//? if <1.21.11 {
-		a90pn.p2pc.compat.Widgets.add(screen, new LanShareButton(last.getX(), y, last.getWidth(), last.getHeight(),
+		/*a90pn.p2pc.compat.Widgets.add(screen, new LanShareButton(last.getX(), y, last.getWidth(), last.getHeight(),
 				Lang.c("p2pc.button.manage_room"), button -> openHostPanel(screen)));
-		//?} else {
-		/*a90pn.p2pc.compat.Widgets.add(screen, new PearlButton(last.getX(), y, Lang.c("p2pc.button.manage_room"),
+		*///?} else {
+		a90pn.p2pc.compat.Widgets.add(screen, new PearlButton(last.getX(), y, Lang.c("p2pc.button.manage_room"),
 				Lang.c("p2pc.button.manage_room"), button -> openHostPanel(screen)));
-		*///?}
+		//?}
 	}
 
 	private static void openHostPanel(Screen parent) {

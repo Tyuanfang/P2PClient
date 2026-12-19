@@ -17,14 +17,14 @@ public final class GateNet {
     /*// Forge 的通道是静态的，类加载时创建即可；optional() 允许对端没装本模组。
     // 1.21.11 起原版把 ResourceLocation 改名成 Identifier，通道名的类型也要跟着换。
     //? if <1.21.11 {
-    private static final net.minecraft.resources.ResourceLocation CHANNEL_ID =
+    /^private static final net.minecraft.resources.ResourceLocation CHANNEL_ID =
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
                     GateProtocol.NAMESPACE, GateProtocol.PATH);
-    //?} else {
-    /^private static final net.minecraft.resources.Identifier CHANNEL_ID =
+    ^///?} else {
+    private static final net.minecraft.resources.Identifier CHANNEL_ID =
             net.minecraft.resources.Identifier.fromNamespaceAndPath(
                     GateProtocol.NAMESPACE, GateProtocol.PATH);
-    ^///?}
+    //?}
     private static final net.minecraftforge.network.SimpleChannel CHANNEL =
             net.minecraftforge.network.ChannelBuilder
                     .named(CHANNEL_ID)
@@ -74,7 +74,7 @@ public final class GateNet {
     public static void registerNeoForge(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
         net.neoforged.neoforge.network.registration.PayloadRegistrar registrar = event.registrar("1");
         //? if <1.21.11 {
-        // 早期的 PayloadRegistrar 只有单 handler 的双向注册：在 handler 里按端分发。
+        /*// 早期的 PayloadRegistrar 只有单 handler 的双向注册：在 handler 里按端分发。
         registrar.playBidirectional(GatePayload.TYPE, GatePayload.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) {
                 context.enqueueWork(() -> GateServer.onClientMessage(player, payload.body()));
@@ -82,8 +82,8 @@ public final class GateNet {
                 context.enqueueWork(() -> GateClient.onHostMessage(payload.body()));
             }
         });
-        //?} else {
-        /*// 1.21.11 起同一个 payload 不能注册两次（Cannot register payload p2pc:gate as it is already registered），
+        *///?} else {
+        // 1.21.11 起同一个 payload 不能注册两次（Cannot register payload p2pc:gate as it is already registered），
         // 必须用 playBidirectional 一次登记两个方向：第 3 个 handler 是服务端（serverbound），第 4 个是客户端（clientbound）。
         registrar.playBidirectional(GatePayload.TYPE, GatePayload.CODEC,
                 (payload, context) -> {
@@ -92,7 +92,7 @@ public final class GateNet {
                     }
                 },
                 (payload, context) -> context.enqueueWork(() -> GateClient.onHostMessage(payload.body())));
-        *///?}
+        //?}
     }
     //?}
 
@@ -140,10 +140,10 @@ public final class GateNet {
         //? if neoforge {
         // 1.21.11 起 NeoForge 把「客户端发给服务端」挪到了 ClientPacketDistributor。
         //? if <1.21.11 {
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new GatePayload(body));
-        //?} else {
-        /*net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new GatePayload(body));
-        *///?}
+        /*net.neoforged.neoforge.network.PacketDistributor.sendToServer(new GatePayload(body));
+        *///?} else {
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new GatePayload(body));
+        //?}
         //?}
         //? if forge {
         /*CHANNEL.send(new GatePayload(body), net.minecraftforge.network.PacketDistributor.SERVER.noArg());
