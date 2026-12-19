@@ -46,7 +46,9 @@ public final class ApprovalWaitScreen extends BaseScreen {
     /** 房主点了允许：回到游戏画面。 */
     public void onApproved() {
         Minecraft minecraft = this.minecraft;
-        ScreenSwap.to(minecraft, null);
+        if (minecraft != null) {
+            ScreenSwap.to(minecraft, null);
+        }
     }
 
     @Override

@@ -1,6 +1,7 @@
 package a90pn.p2pc.mixin;
 
 import a90pn.p2pc.client.GateHostPanel;
+import a90pn.p2pc.client.SocialKickPanel;
 import a90pn.p2pc.client.SocialScreenBadge;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,6 +27,7 @@ public abstract class SocialInteractionsScreenMixin {
             CallbackInfo callback) {
         SocialScreenBadge.draw(graphics, (net.minecraft.client.gui.screens.Screen) (Object) this);
         GateHostPanel.draw(graphics, (net.minecraft.client.gui.screens.Screen) (Object) this);
+        SocialKickPanel.draw(graphics, (net.minecraft.client.gui.screens.Screen) (Object) this, mouseX, mouseY);
     }
     //?} else {
     /*@Inject(method = "extractRenderState", at = @At("TAIL"))
@@ -37,6 +39,7 @@ public abstract class SocialInteractionsScreenMixin {
             CallbackInfo callback) {
         SocialScreenBadge.draw(graphics, (net.minecraft.client.gui.screens.Screen) (Object) this);
         GateHostPanel.draw(graphics, (net.minecraft.client.gui.screens.Screen) (Object) this);
+        SocialKickPanel.draw(graphics, (net.minecraft.client.gui.screens.Screen) (Object) this, mouseX, mouseY);
     }
     *///?}
 

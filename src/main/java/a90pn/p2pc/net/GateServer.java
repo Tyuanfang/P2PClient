@@ -89,7 +89,6 @@ public final class GateServer {
             queue.removeIf(entry -> entry.id.equals(id));
             approved.remove(id);
             handshakes.remove(id);
-            return;
         }
     }
 
