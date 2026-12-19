@@ -1,22 +1,16 @@
 package a90pn.p2pc.client.ui;
+
 import a90pn.p2pc.client.Lang;
-
-import a90pn.p2pc.compat.Render;
-
 import a90pn.p2pc.client.UiText;
+import a90pn.p2pc.compat.*;
 import net.minecraft.client.Minecraft;
-import a90pn.p2pc.compat.BaseScreen;
-import a90pn.p2pc.compat.Gfx;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import a90pn.p2pc.compat.Time;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.List;
 
@@ -28,7 +22,9 @@ public class JoinErrorScreen extends BaseScreen {
     private static final long BLAST_MS = 420L;
     private static final long SHAKE_MS = 420L;
 
-    private static final ItemStack TNT = new ItemStack(Items.TNT);
+    // 26.3 的物品组件要等进世界后才绑定，标题界面里 new ItemStack 会抛 "Components not bound yet"；
+    // 这里直接画 TNT 方块贴图，不依赖物品组件。
+    private static final Object TNT_TEXTURE = Textures.of("minecraft", "textures/block/tnt_side.png");
 
     /** 静态文案：drawContents 每帧执行，避免每帧 new Component。 */
     private static final Component TITLE_TEXT = Lang.c("p2pc.error.title");
@@ -177,7 +173,7 @@ public class JoinErrorScreen extends BaseScreen {
         Render.translate(guiGraphics, cx, y + 24.0F);
         Render.scale(guiGraphics, scale / stretch, scale * stretch);
         Render.translate(guiGraphics, -8.0F, -8.0F);
-        Gfx.item(guiGraphics, TNT, 0, 0);
+        Textures.blit(guiGraphics, TNT_TEXTURE, 0, 0, 16, 16, 0.0F, 0.0F, 16, 16, 16, 16);
         Render.pop(guiGraphics);
 
         long sparkSeed = t / 60L;

@@ -192,8 +192,14 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 				widget.active = false;
 				boolean hosting = isHosting();
 				Component label = hosting ? Lang.c("p2pc.button.manage_room") : shareLabel;
+				//? if <1.21.11 {
 				a90pn.p2pc.compat.Widgets.add(screen, new LanShareButton(widget.getX(), widget.getY(), widget.getWidth(),
 						widget.getHeight(), label, button -> openHostPanel(screen)));
+				//?} else {
+				/*// 1.21.11 起暂停菜单改成两列窄按钮（98 宽），文字塞不下：换成末影珍珠图标按钮。
+				a90pn.p2pc.compat.Widgets.add(screen, new PearlButton(widget.getX(), widget.getY(), label, label,
+						button -> openHostPanel(screen)));
+				*///?}
 				return;
 			}
 		}
@@ -209,8 +215,13 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 		if (y + 20 > screen.height - 8) {
 			return;
 		}
+		//? if <1.21.11 {
 		a90pn.p2pc.compat.Widgets.add(screen, new LanShareButton(last.getX(), y, last.getWidth(), last.getHeight(),
 				Lang.c("p2pc.button.manage_room"), button -> openHostPanel(screen)));
+		//?} else {
+		/*a90pn.p2pc.compat.Widgets.add(screen, new PearlButton(last.getX(), y, Lang.c("p2pc.button.manage_room"),
+				Lang.c("p2pc.button.manage_room"), button -> openHostPanel(screen)));
+		*///?}
 	}
 
 	private static void openHostPanel(Screen parent) {

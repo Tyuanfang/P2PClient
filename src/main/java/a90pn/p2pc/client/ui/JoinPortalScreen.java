@@ -7,10 +7,7 @@ import a90pn.p2pc.Sculk.SculkStatues;
 import a90pn.p2pc.client.HostSettings;
 import a90pn.p2pc.client.Lang;
 import a90pn.p2pc.client.UiText;
-import a90pn.p2pc.compat.BaseScreen;
-import a90pn.p2pc.compat.Gfx;
-import a90pn.p2pc.compat.Render;
-import a90pn.p2pc.compat.Time;
+import a90pn.p2pc.compat.*;
 import a90pn.p2pc.ffi.JoinConfig;
 import a90pn.p2pc.ffi.JoinOptions;
 import net.minecraft.client.Minecraft;
@@ -23,8 +20,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 
 public class JoinPortalScreen extends BaseScreen {
@@ -39,7 +34,9 @@ public class JoinPortalScreen extends BaseScreen {
     private static final long TIMEOUT_MS = 45_000L;
     private static final long ENTER_DELAY_MS = 700L;
 
-    private static final ItemStack OBSIDIAN = new ItemStack(Items.OBSIDIAN);
+    // 26.3 的物品组件要等进世界（数据包重载）后才绑定，标题界面里 new ItemStack(Items.OBSIDIAN)
+    // 会在类初始化时抛 "Components not bound yet"；这里直接画方块贴图，不依赖物品组件。
+    private static final Object OBSIDIAN_TEXTURE = Textures.of("minecraft", "textures/block/obsidian.png");
 
     private final String inviteCode;
     private final Screen parent;
@@ -273,7 +270,7 @@ public class JoinPortalScreen extends BaseScreen {
             Render.translate(guiGraphics, x + block / 2.0F, y + block / 2.0F - drop);
             Render.scale(guiGraphics, scale * pop, scale * pop);
             Render.translate(guiGraphics, -8.0F, -8.0F);
-            Gfx.item(guiGraphics, OBSIDIAN, 0, 0);
+            Textures.blit(guiGraphics, OBSIDIAN_TEXTURE, 0, 0, 16, 16, 0.0F, 0.0F, 16, 16, 16, 16);
             Render.pop(guiGraphics);
 
             // 落地灰尘
