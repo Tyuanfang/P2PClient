@@ -2,47 +2,30 @@ package a90pn.p2pc;
 
 import a90pn.p2pc.Sculk.SculkManager;
 import a90pn.p2pc.compat.Textures;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 //? if fabric {
-public class P2PC implements net.fabricmc.api.ModInitializer {
+/*public class P2PC implements net.fabricmc.api.ModInitializer {
 	@Override
 	public void onInitialize() {
 		P2PC.bootstrap();
 	}
-//?} else {
-/*//? if neoforge {
-/^@net.neoforged.fml.common.Mod("p2pc")
+*///?} else {
+//? if neoforge {
+@net.neoforged.fml.common.Mod("p2pc")
 public class P2PC {
-	public P2PC(net.neoforged.bus.api.IEventBus modBus) {
-		P2PC.bootstrap();
-		//? if <26.3 {
-		modBus.addListener(a90pn.p2pc.net.GateNet::registerNeoForge);
-		//?} else {
-		/^modBus.addListener(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent.class,
-				a90pn.p2pc.net.GateNet::registerNeoForge);
-		^///?}
-		// 客户端钩子（界面注入、HUD、tick）只在客户端加载器里注册。
-		//? if <1.21.11 {
-		if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
-		//?} else {
-		/^if (net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) {
-		^///?}
-			a90pn.p2pc.client.P2PCClient.init();
-		}
-	}
-^///?} else {
-@net.minecraftforge.fml.common.Mod("p2pc")
+//?} else {
+/*@net.minecraftforge.fml.common.Mod("p2pc")
 public class P2PC {
 	//? if <1.21.11 {
 	// Forge 1.21.1 的 GUI 覆盖层事件挂在 mod 总线上，只有构造器能拿到 IEventBus。
-	public P2PC(net.minecraftforge.eventbus.api.IEventBus modBus) {
+	// FML 的 FMLModContainer 只接受 (FMLJavaModLoadingContext) 或 () 两种构造器，不能直接写 IEventBus。
+	public P2PC(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext context) {
 		P2PC.bootstrap();
 		if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT) {
 			a90pn.p2pc.client.P2PCClient.init();
-			a90pn.p2pc.client.P2PCClient.initForgeModBus(modBus);
+			a90pn.p2pc.client.P2PCClient.initForgeModBus(context.getModEventBus());
 		}
 	}
 	//?} else {
@@ -53,9 +36,26 @@ public class P2PC {
 		}
 	}
 	^///?}
-//?}
 *///?}
+//?}
 	public static final String MOD_ID = "p2pc";
+	public P2PC(net.neoforged.bus.api.IEventBus modBus) {
+		P2PC.bootstrap();
+		//? if <26.3 {
+		modBus.addListener(a90pn.p2pc.net.GateNet::registerNeoForge);
+		//?} else {
+		/*modBus.addListener(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent.class,
+				a90pn.p2pc.net.GateNet::registerNeoForge);
+		*///?}
+		// 客户端钩子（界面注入、HUD、tick）只在客户端加载器里注册。
+		//? if <1.21.11 {
+		if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+		//?} else {
+		/*if (net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) {
+		*///?}
+			a90pn.p2pc.client.P2PCClient.init();
+		}
+	}
 	public SculkManager sculkManager;
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 	public static P2PC instance;

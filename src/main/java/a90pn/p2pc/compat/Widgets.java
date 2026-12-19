@@ -20,14 +20,14 @@ public final class Widgets {
     /** 返回界面上的所有控件（保持添加顺序）。 */
     public static List<AbstractWidget> buttons(Screen screen) {
         //? if fabric {
-        //? if <26.3 {
+        /*//? if <26.3 {
         return net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen);
         //?} else {
-        /*return collect(screen);
-        *///?}
-        //?} else {
-        /*return collect(screen);
-        *///?}
+        /^return collect(screen);
+        ^///?}
+        *///?} else {
+        return collect(screen);
+        //?}
     }
 
     /** 通过原版 {@code Screen#addRenderableWidget} 把控件加到界面上（会进 renderables，自动绘制与点击）。 */

@@ -14,15 +14,15 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 //? if fabric {
-public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
+/*public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		P2PCClient.init();
 	}
-//?} else {
-/*public final class P2PCClient {
+*///?} else {
+public final class P2PCClient {
 	private P2PCClient() {}
-*///?}
+//?}
 
 	/**
 	 * 注册客户端钩子：Fabric 用 Fabric API 事件，Forge/NeoForge 用各自的 EVENT_BUS，
@@ -30,7 +30,7 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 	 */
 	public static void init() {
 		//? if fabric {
-		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT
+		/*net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT
 				.register((handler, client) -> onDisconnect());
 		// 加入验证：客户端接收器 + 进入/离开服务器时的状态复位。
 		a90pn.p2pc.net.GateHooks.registerClient();
@@ -41,15 +41,15 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT
 				.register(NetworkStatusHud.INSTANCE);
 		//?} else {
-		/*net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
+		/^net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
 				net.minecraft.resources.Identifier.fromNamespaceAndPath("p2pc", "network_status_icons"),
 				NetworkStatusHud.INSTANCE);
-		*///?}
+		^///?}
 		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT
 				.register((client, screen, scaledWidth, scaledHeight) -> onScreenInit(screen));
-		//?} else {
-		/*//? if neoforge {
-		/^//? if <26.3 {
+		*///?} else {
+		//? if neoforge {
+		//? if <26.3 {
 		// NeoForge 21.x 还是老总线：按事件类型 addListener(Consumer)。
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
 				(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> onDisconnect());
@@ -62,7 +62,7 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 				(net.neoforged.neoforge.client.event.ScreenEvent.Init.Post event) -> onScreenInit(event.getScreen()));
 		a90pn.p2pc.net.GateHooks.registerClient();
 		//?} else {
-		/^// NeoForge 26.x 的事件总线换了注册方式：addListener(Class, Consumer)。
+		/*// NeoForge 26.x 的事件总线换了注册方式：addListener(Class, Consumer)。
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
 				net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut.class,
 				event -> onDisconnect());
@@ -77,9 +77,9 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 				net.neoforged.neoforge.client.event.ScreenEvent.Init.Post.class,
 				event -> onScreenInit(event.getScreen()));
 		a90pn.p2pc.net.GateHooks.registerClient();
-		^///?}
-		^///?} else {
-		//? if <1.21.11 {
+		*///?}
+		//?} else {
+		/*//? if <1.21.11 {
 		// Forge 1.21.1：老总线，事件按类型直接 addListener(Consumer)。HUD 覆盖层在 mod 总线上，见 initForgeModBus。
 		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
 				(net.minecraftforge.event.TickEvent.ClientTickEvent.Post event) -> LanAnnouncer.tick());
@@ -102,8 +102,8 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 				.add(net.minecraft.resources.Identifier.fromNamespaceAndPath("p2pc", "network_status_icons"),
 						(graphics, deltaTracker) -> NetworkStatusHud.INSTANCE.render(graphics)));
 		^///?}
-		//?}
 		*///?}
+		//?}
 	}
 
 	//? if forge {
@@ -181,27 +181,43 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 		// 26.3 起新增的「世界选项」按钮（对局域网开放从暂停菜单搬进了这个界面）；
 		// 旧版本没有这个翻译键，getString() 返回键名本身，不会误匹配。
 		String expectedWorld = Component.translatable("options.worldOptions.button").getString();
+		// 26.3 的暂停菜单里同时有「举报玩家」图标和「世界选项」按钮：后者才是联机入口。
+		// 先找「对局域网开放 / 世界选项」，两者都没有时才回退到「举报玩家」。
+		AbstractWidget target = null;
 		for (AbstractWidget widget : buttons) {
 			if (!(widget instanceof Button)) {
 				continue;
 			}
 			String text = widget.getMessage().getString();
-			if (text.equals(expectedShare) || text.equals(expectedReport) || text.equals(expectedWorld)) {
-				// 隐藏原版按钮，避免点击穿透。
-				widget.visible = false;
-				widget.active = false;
-				boolean hosting = isHosting();
-				Component label = hosting ? Lang.c("p2pc.button.manage_room") : shareLabel;
-				//? if <1.21.11 {
-				a90pn.p2pc.compat.Widgets.add(screen, new LanShareButton(widget.getX(), widget.getY(), widget.getWidth(),
-						widget.getHeight(), label, button -> openHostPanel(screen)));
-				//?} else {
-				/*// 1.21.11 起暂停菜单改成两列窄按钮（98 宽），文字塞不下：换成末影珍珠图标按钮。
-				a90pn.p2pc.compat.Widgets.add(screen, new PearlButton(widget.getX(), widget.getY(), label, label,
-						button -> openHostPanel(screen)));
-				*///?}
-				return;
+			if (text.equals(expectedShare) || text.equals(expectedWorld)) {
+				target = widget;
+				break;
 			}
+		}
+		if (target == null) {
+			for (AbstractWidget widget : buttons) {
+				if (widget instanceof Button && widget.getMessage().getString().equals(expectedReport)) {
+					target = widget;
+					break;
+				}
+			}
+		}
+		if (target != null) {
+			AbstractWidget widget = target;
+			// 隐藏原版按钮，避免点击穿透。
+			widget.visible = false;
+			widget.active = false;
+			boolean hosting = isHosting();
+			Component label = hosting ? Lang.c("p2pc.button.manage_room") : shareLabel;
+			//? if <1.21.11 {
+			a90pn.p2pc.compat.Widgets.add(screen, new LanShareButton(widget.getX(), widget.getY(), widget.getWidth(),
+					widget.getHeight(), label, button -> openHostPanel(screen)));
+			//?} else {
+			/*// 1.21.11 起暂停菜单改成两列窄按钮（98 宽），文字塞不下：换成末影珍珠图标按钮。
+			a90pn.p2pc.compat.Widgets.add(screen, new PearlButton(widget.getX(), widget.getY(), label, label,
+					button -> openHostPanel(screen)));
+			*///?}
+			return;
 		}
 
 		// 其他自定义局域网模组可能改掉原版按钮文字，导致按文字找不到槽位；

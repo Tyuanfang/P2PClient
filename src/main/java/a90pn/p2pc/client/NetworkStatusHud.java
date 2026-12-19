@@ -4,18 +4,18 @@ import a90pn.p2pc.P2PC;
 import a90pn.p2pc.Sculk.SculkManager;
 import a90pn.p2pc.Sculk.SculkStatues;
 import a90pn.p2pc.client.ui.AnimSheet;
+import a90pn.p2pc.compat.Gfx;
+import a90pn.p2pc.compat.Textures;
+import a90pn.p2pc.compat.Time;
 import a90pn.p2pc.ffi.ConnectionSnapshot;
 import a90pn.p2pc.ffi.TunnelPhase;
 import a90pn.p2pc.ffi.TunnelState;
 import a90pn.p2pc.ffi.TunnelStatus;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+
 import java.util.ArrayList;
 import java.util.List;
-import a90pn.p2pc.compat.Gfx;
-import a90pn.p2pc.compat.Textures;
-import a90pn.p2pc.compat.Time;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.Font;
 
 /**
  * 右上角联机网络状态图标队列，仅在通过 P2PC 加入世界（{@link SculkStatues#JOIN}）时显示。
@@ -23,14 +23,14 @@ import net.minecraft.client.gui.Font;
  * 贴图：loading_frames.png（打洞中转圈）、alternate_node.png（直连切中继后短暂显示）、high_ping.png（RTT 超阈值）。
  */
 //? if fabric {
-//? if <1.21.11 {
+/*//? if <1.21.11 {
 public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback {
 //?} else {
-/*public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement {
-*///?}
-//?} else {
-/*public final class NetworkStatusHud {
-*///?}
+/^public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement {
+^///?}
+*///?} else {
+public final class NetworkStatusHud {
+//?}
     /** 共享实例：Fabric 回调需要对象，NeoForge 事件直接调它。 */
     public static final NetworkStatusHud INSTANCE = new NetworkStatusHud();
 
@@ -69,13 +69,13 @@ public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.re
 
     /** Fabric 的 HUD 回调，只画图标，不拦截输入。 */
     //? if fabric {
-    //? if <1.21.11 {
+    /*//? if <1.21.11 {
     @Override
     public void onHudRender(net.minecraft.client.gui.GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
     //?} else {
-    /*//? if <26.3 {
+    /^//? if <26.3 {
     @Override
     public void render(net.minecraft.client.gui.GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         this.render(guiGraphics);
@@ -87,8 +87,8 @@ public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.re
         this.render(guiGraphics);
     }
     ^///?}
+    ^///?}
     *///?}
-    //?}
 
     /** 直接绘制到给定的绘制对象（旧版本是 GuiGraphics，26.3 起是 GuiGraphicsExtractor）。 */
     public void render(Object guiGraphics) {

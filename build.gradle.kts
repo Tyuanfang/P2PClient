@@ -90,6 +90,18 @@ plugins.withId("java") {
         jvmArgs("--enable-native-access=ALL-UNNAMED")
     }
 
+    // Forge（LexForge）不读 mods.toml 里的 [[mixins]]（那是 NeoForge 的扩展）：
+    // 打包后靠 jar 清单的 MixinConfigs 属性发现配置，开发运行（runClient 等）靠命令行 --mixin.config。
+    // 不补的话 Forge 上所有 Mixin（社交界面、HUD、ScreenAccessor）都不会生效。
+    if (project.mod.isForge) {
+        tasks.withType<Jar>().configureEach {
+            manifest.attributes["MixinConfigs"] = "p2pc.mixins.json"
+        }
+        tasks.withType<JavaExec>().configureEach {
+            args("--mixin.config", "p2pc.mixins.json")
+        }
+    }
+
     // 本项目没有单元测试。Stonecraft 默认会往 test 源集里塞 junit-jupiter 和
     // fabric-loader-junit，于是每次 build 都会为了一个空测试源集去解析 Fabric 仓库
     // （maven.fabricmc.net）。网络抖动/被墙时这个仓库会被 Gradle 标记为
@@ -117,10 +129,16 @@ plugins.withId("java") {
     tasks.withType<ProcessResources>().configureEach {
         from(preparedNatives) { into("natives") }
 
-        // mixin 配置里的 compatibilityLevel 必须 >= mixin 类自身的 class 版本：
+        // mixin 配置里的 compatibilityLevel 记录 mixin 类自身的 class 版本：
         // 1.21.x 用 Java 22 编译，26.x 用 Java 25 编译，这里按节点替换占位符。
         // （Stonecutter 的注释预处理只作用于 Java 源码，资源文件只能走 Gradle 过滤。）
-        val mixinJavaLevel = if (stonecutter.current.version.startsWith("26.")) "JAVA_25" else "JAVA_22"
+        // Forge 自带的上游 Mixin 0.8.7 最高只认到 JAVA_21（NeoForge/Fabric 用修补版，支持更高），
+        // 给 Forge 写 JAVA_22/JAVA_25 会在启动时直接报 CompatibilityLevel 不识别。
+        val mixinJavaLevel = when {
+            project.mod.isForge -> "JAVA_21"
+            stonecutter.current.version.startsWith("26.") -> "JAVA_25"
+            else -> "JAVA_22"
+        }
         filesMatching("p2pc.mixins.json") {
             expand("mixinJavaLevel" to mixinJavaLevel)
         }

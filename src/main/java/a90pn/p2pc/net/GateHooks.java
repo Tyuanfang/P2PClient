@@ -16,15 +16,15 @@ public final class GateHooks {
     /** 公共侧（服务端）：玩家加入、离开、服务端 tick。 */
     public static void registerServer() {
         //? if fabric {
-        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register(
+        /*net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register(
                 (handler, sender, server) -> GateServer.onPlayerJoin(server, handler.player));
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
                 (handler, server) -> GateServer.onPlayerLeave(handler.player));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
                 GateServer::tick);
-        //?}
+        *///?}
         //? if neoforge {
-        /*//? if <26.3 {
+        //? if <26.3 {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) ->
                         playerJoined(event.getEntity()));
@@ -35,7 +35,7 @@ public final class GateHooks {
                 (net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) ->
                         GateServer.tick(event.getServer()));
         //?} else {
-        /^net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+        /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent.class,
                 event -> playerJoined(event.getEntity()));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
@@ -44,8 +44,8 @@ public final class GateHooks {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class,
                 event -> GateServer.tick(event.getServer()));
-        ^///?}
         *///?}
+        //?}
         //? if forge {
         /*//? if <1.21.11 {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
@@ -83,14 +83,14 @@ public final class GateHooks {
     /** 客户端：进入/离开服务器。 */
     public static void registerClient() {
         //? if fabric {
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register(
+        /*net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register(
                 (handler, sender, client) -> GateClient.onJoinedServer());
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
                 (handler, client) -> GateClient.onDisconnected());
         GateNet.registerClientReceiver();
-        //?}
+        *///?}
         //? if neoforge {
-        /*//? if <26.3 {
+        //? if <26.3 {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) ->
                         GateClient.onJoinedServer());
@@ -98,14 +98,14 @@ public final class GateHooks {
                 (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) ->
                         GateClient.onDisconnected());
         //?} else {
-        /^net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+        /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn.class,
                 event -> GateClient.onJoinedServer());
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut.class,
                 event -> GateClient.onDisconnected());
-        ^///?}
         *///?}
+        //?}
         //? if forge {
         /*//? if <1.21.11 {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(

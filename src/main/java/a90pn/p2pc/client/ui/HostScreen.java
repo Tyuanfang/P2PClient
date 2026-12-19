@@ -1,12 +1,11 @@
 package a90pn.p2pc.client.ui;
-import a90pn.p2pc.client.Lang;
-
-import a90pn.p2pc.client.UiText;
 
 import a90pn.p2pc.P2PC;
 import a90pn.p2pc.Sculk.MassageKind;
 import a90pn.p2pc.Sculk.SculkClient;
 import a90pn.p2pc.Sculk.SculkManager;
+import a90pn.p2pc.client.Lang;
+import a90pn.p2pc.client.UiText;
 import a90pn.p2pc.compat.BaseScreen;
 import a90pn.p2pc.compat.Gfx;
 import a90pn.p2pc.ffi.ConnectionSnapshot;
@@ -19,6 +18,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
 
@@ -47,6 +47,8 @@ public class HostScreen extends BaseScreen {
     private EditBox inviteBox;
     /** 邀请码到位前保持禁用，避免用户复制到空内容。 */
     private Button copyButton;
+    private Button backButton;
+    private Button stopButton;
     private Component statusText = Lang.c("p2pc.host.creating");
     private int statusColor = 0xA0A0A0;
     private Component playersText = Lang.c("p2pc.host.players", 0);
@@ -56,6 +58,8 @@ public class HostScreen extends BaseScreen {
 
     /** 纵向布局：从邀请码框到帮助行依次排开，避免文字压到按钮上。 */
     private static final int CONTENT_HEIGHT = 175;
+    private static final int STATUS_LINE_HEIGHT = 10;
+    private static final int MAX_STATUS_LINES = 3;
     private int top;
     private int inviteY;
     private int copyY;
@@ -139,12 +143,14 @@ public class HostScreen extends BaseScreen {
                 .build();
         this.copyButton.active = false;
         this.addRenderableWidget(this.copyButton);
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose())
+        this.backButton = Button.builder(CommonComponents.GUI_BACK, button -> this.onClose())
                 .bounds(x, this.backY, WIDGET_WIDTH, 20)
-                .build());
-        this.addRenderableWidget(Button.builder(Lang.c("p2pc.host.stop"), button -> this.stopRoom())
+                .build();
+        this.addRenderableWidget(this.backButton);
+        this.stopButton = Button.builder(Lang.c("p2pc.host.stop"), button -> this.stopRoom())
                 .bounds(x, this.stopY, WIDGET_WIDTH, 20)
-                .build());
+                .build();
+        this.addRenderableWidget(this.stopButton);
 
         SculkManager manager = manager();
         if (manager != null) {
@@ -251,7 +257,32 @@ public class HostScreen extends BaseScreen {
         Gfx.centeredText(guiGraphics, this.font, TITLE, this.width / 2, titleY, 0xFFFFFF);
         Gfx.centeredText(guiGraphics, this.font, this.portText, this.width / 2, this.top - 14, 0x9C9C9C);
         Gfx.centeredText(guiGraphics, this.font, PUBLISH_WARNING, this.width / 2, this.warnY, 0xFF5555);
-        Gfx.centeredText(guiGraphics, this.font, this.statusText, this.width / 2, this.statusY, this.statusColor);
+
+        // 隧道错误详情可能很长：按窗口宽度换行（最多 3 行，超出加省略号），
+        // 并把状态区以下的文字和按钮整体下移，避免横向溢出被裁切或压到别的控件。
+        int maxTextWidth = Math.max(120, this.width - 40);
+        List<FormattedCharSequence> wrapped = this.font.split(this.statusText, maxTextWidth);
+        int lineCount = Math.max(1, Math.min(wrapped.size(), MAX_STATUS_LINES));
+        for (int i = 0; i < lineCount; i++) {
+            String line = wrapped.get(i).getString();
+            if (i == lineCount - 1 && wrapped.size() > lineCount) {
+                line = this.font.plainSubstrByWidth(line, Math.max(0, maxTextWidth - this.font.width("…"))) + "…";
+            }
+            Gfx.centeredText(guiGraphics, this.font, line, this.width / 2,
+                    this.statusY + i * STATUS_LINE_HEIGHT, this.statusColor);
+        }
+        this.playersY = this.statusY + lineCount * STATUS_LINE_HEIGHT + 2;
+        this.backY = this.playersY + 20;
+        this.stopY = this.backY + 24;
+        this.tipY = this.stopY + 28;
+        this.helpY = this.tipY + 14;
+        if (this.backButton != null) {
+            this.backButton.setY(this.backY);
+        }
+        if (this.stopButton != null) {
+            this.stopButton.setY(this.stopY);
+        }
+
         Gfx.centeredText(guiGraphics, this.font, this.playersText, this.width / 2, this.playersY, 0x9C9C9C);
         Gfx.centeredText(guiGraphics, this.font, COPY_TIP, this.width / 2, this.tipY, 0x707070);
         Gfx.centeredText(guiGraphics, this.font, HELP, this.width / 2, this.helpY, 0x707070);
