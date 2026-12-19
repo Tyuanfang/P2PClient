@@ -2,12 +2,7 @@ package a90pn.p2pc.client;
 
 import a90pn.p2pc.P2PC;
 import a90pn.p2pc.Sculk.SculkStatues;
-import a90pn.p2pc.client.ui.HostScreen;
-import a90pn.p2pc.client.ui.HostUI;
-import a90pn.p2pc.client.ui.JoinUI;
-import a90pn.p2pc.client.ui.LanShareButton;
-import a90pn.p2pc.client.ui.PearlButton;
-import java.util.List;
+import a90pn.p2pc.client.ui.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -15,6 +10,8 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
+
+import java.util.List;
 
 //? if fabric {
 public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
@@ -176,7 +173,9 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 		}
 
 		Component shareLabel = Lang.c("p2pc.button.share_to_lan");
-		String expectedShare = shareLabel.getString();
+		// 必须用原版的翻译键核对：我们的 shareLabel 是「启用联机」，和原版「对局域网开放」文字不同，
+		// 按自己的文案匹配会导致按钮被原版留下。
+		String expectedShare = Component.translatable("menu.shareToLan").getString();
 		String expectedReport = Component.translatable("menu.playerReporting").getString();
 		for (AbstractWidget widget : buttons) {
 			if (!(widget instanceof Button)) {

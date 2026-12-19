@@ -92,6 +92,8 @@
   "p2pc.join.error.invalid": "邀请码无效：%s",
   "p2pc.join.hint": "粘贴邀请码",
   "p2pc.join.trust": "请只连接你信任的人分享的邀请码",
+  "p2pc.kick.reason": "你已被房主移出房间",
+  "p2pc.kick.tooltip": "踢出玩家",
   "p2pc.portal.fail.disconnected": "连接已断开，请让房主重新分享邀请码",
   "p2pc.portal.fail.hosting": "你正在开房间，请先停止房间再加入别人的世界",
   "p2pc.portal.fail.timeout": "连接超时：45 秒内没有收到服务器响应",

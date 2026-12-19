@@ -1,6 +1,6 @@
 package a90pn.p2pc.Sculk;
-import a90pn.p2pc.client.Lang;
 
+import a90pn.p2pc.client.Lang;
 import a90pn.p2pc.ffi.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -143,6 +143,21 @@ public class SculkManager {
         }
     }
 
+    /** 沿 cause 链判断是否是「隧道没在运行」；CompletableFuture.get 会包一层 ExecutionException。 */
+    private static boolean isNotRunning(Throwable error) {
+        Throwable current = error;
+        for (int depth = 0; current != null && depth < 16; depth++) {
+            if (current instanceof ScuLkException.NotRunning) {
+                return true;
+            }
+            if (current.getCause() == current) {
+                break;
+            }
+            current = current.getCause();
+        }
+        return false;
+    }
+
     public synchronized void close(){
         if(isClosing) {
             return;
@@ -163,7 +178,13 @@ public class SculkManager {
                 try {
                     SculkClient.stop(service).get(2, TimeUnit.SECONDS);
                 } catch (Exception e) {
-                    logger.warn("[p2pc] 停止隧道超时或异常", e);
+                    // 退出世界时 DISCONNECT 也会调 close()，但隧道可能根本没启动过；
+                    // 核心此时回 NotRunning，属于正常情况，不当作异常打堆栈。
+                    if (isNotRunning(e)) {
+                        logger.debug("[p2pc] 隧道未在运行，无需停止");
+                    } else {
+                        logger.warn("[p2pc] 停止隧道超时或异常", e);
+                    }
                 }
                 try {
                     service.close();
@@ -182,6 +203,7 @@ public class SculkManager {
             isClosing = false;
         }
     }
+
     private void watch(ClientEvent event) {
         if (isWatching) return;
         isWatching = true;

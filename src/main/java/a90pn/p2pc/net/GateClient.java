@@ -4,7 +4,6 @@ import a90pn.p2pc.client.Lang;
 import a90pn.p2pc.client.ui.ApprovalWaitScreen;
 import a90pn.p2pc.compat.ScreenSwap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 
 /** 客户端侧：把房主的审核结果翻译成界面与连接动作。 */
 public final class GateClient {
@@ -76,9 +75,7 @@ public final class GateClient {
         pending = false;
         GateNet.sendToServer(GateProtocol.pack(GateProtocol.C2S_CANCEL));
         Minecraft client = Minecraft.getInstance();
-        if (client != null) {
-            leave(client, Lang.s("p2pc.gate.cancelled"));
-        }
+        leave(client, Lang.s("p2pc.gate.cancelled"));
     }
 
     /** 退出当前世界；1.21.11 起无参 disconnect 被换成带原因的 disconnectFromWorld。 */

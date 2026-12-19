@@ -133,9 +133,7 @@ public final class GateHooks {
         if (player instanceof ServerPlayer serverPlayer
                 && serverPlayer.level() instanceof net.minecraft.server.level.ServerLevel level) {
             MinecraftServer server = level.getServer();
-            if (server != null) {
-                GateServer.onPlayerJoin(server, serverPlayer);
-            }
+            GateServer.onPlayerJoin(server, serverPlayer);
         }
     }
 

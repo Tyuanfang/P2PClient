@@ -5,6 +5,7 @@
   "compatibilityLevel": "${mixinJavaLevel}",
   "client": [
     "SocialInteractionsScreenMixin",
+    "AbstractSelectionListAccessor",
     "GuiHudMixin"
   ],
   "injectors": {

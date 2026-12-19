@@ -92,6 +92,8 @@
   "p2pc.join.error.invalid": "Invalid invite: %s",
   "p2pc.join.hint": "Paste an invite code",
   "p2pc.join.trust": "Only connect with invites from people you trust",
+  "p2pc.kick.reason": "You were kicked by the host",
+  "p2pc.kick.tooltip": "Kick player",
   "p2pc.portal.fail.disconnected": "Connection lost, ask the host for a new invite",
   "p2pc.portal.fail.hosting": "You are hosting; stop the room before joining someone",
   "p2pc.portal.fail.timeout": "Timed out: no server response within 45 s",
