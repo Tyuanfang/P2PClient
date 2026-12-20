@@ -104,6 +104,46 @@ plugins.withId("java") {
                 }
             }
         }
+        // Loom 解析 userdev 库后会把它们作为固定版本的 Dependency 放进 forgeDependencies，
+        // 而 minecraft_classpath 文件是 Loom 拿这些 Dependency 另建 detachedConfiguration 解析的。
+        // detached 配置不吃上面的 resolutionStrategy，所以这里直接改依赖对象自己的版本
+        // （同一个对象会被带进 detached 配置，NeoForge 启动时仍会拿到 ASM 9.5）。
+        gradle.projectsEvaluated {
+            configurations.forEach { configuration ->
+                configuration.allDependencies.forEach { dependency ->
+                    if (dependency is ExternalDependency && dependency.group == "org.ow2.asm") {
+                        dependency.version { require("9.9.1") }
+                    }
+                }
+            }
+        }
+        // NeoForge 的 -p {modules} 来自 userdev 里写的 modules（9.5），走的是 Loom 内部的
+        // DependencyDownloader，同样绕开了上面的 resolutionStrategy；而且它不在 jvmArgs 里，
+        // 是某个 jvmArgumentProvider 生成的。启动前把 provider 输出里的 asm-*-9.5.jar 换成
+        // forgeRuntimeLibrary 已解析的 9.9.1 同名 jar。
+        tasks.withType<JavaExec>().configureEach {
+            doFirst {
+                val asmArtifacts = setOf("asm", "asm-commons", "asm-tree", "asm-util", "asm-analysis")
+                val asm991 = configurations.getByName("forgeRuntimeLibrary").resolve()
+                    .filter { file -> asmArtifacts.any { file.name == "$it-9.9.1.jar" } }
+                    .associateBy { file -> file.name.removeSuffix("-9.9.1.jar") }
+                if (asm991.isNotEmpty()) {
+                    val original = jvmArgumentProviders.toList()
+                    jvmArgumentProviders.clear()
+                    jvmArgumentProviders.add(object : CommandLineArgumentProvider {
+                        override fun asArguments(): Iterable<String> =
+                            original.flatMap { it.asArguments() }.map { arg ->
+                                if (arg.contains("-9.5.jar")) {
+                                    arg.split(File.pathSeparator).joinToString(File.pathSeparator) { entry ->
+                                        val name = entry.substringAfterLast('\\').substringAfterLast('/')
+                                        asm991[name.removeSuffix("-9.5.jar")]?.absolutePath ?: entry
+                                    }
+                                } else arg
+                            }
+                    })
+                }
+            }
+        }
     }
 
     // Forge（LexForge）不读 mods.toml 里的 [[mixins]]（那是 NeoForge 的扩展）：
