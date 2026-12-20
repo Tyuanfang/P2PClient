@@ -21,7 +21,7 @@ public class LanShareButton extends Button {
     // 1.21.11 起 AbstractButton.renderWidget 为 final，子类只能实现 renderContents（26.3 改名 extractContents）；
     // 手绘原版按钮底图并居中文字，与其他原版按钮保持一致。
     //? if <1.21.11 {
-    /*@Override
+    @Override
     protected void renderWidget(net.minecraft.client.gui.GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         // 同一个暂停界面会被复用（开房→停房），文案要跟着当前隧道状态走。
         Component label = this.currentLabel();
@@ -30,8 +30,8 @@ public class LanShareButton extends Button {
         }
         super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
     }
-    *///?} else {
-    //? if <26.3 {
+    //?} else {
+    /*//? if <26.3 {
     @Override
     protected void renderContents(
             net.minecraft.client.gui.GuiGraphics guiGraphics,
@@ -48,7 +48,7 @@ public class LanShareButton extends Button {
                 0xFFFFFF);
     }
     //?} else {
-    /*@Override
+    /^@Override
     protected void extractContents(
             net.minecraft.client.gui.GuiGraphicsExtractor guiGraphics,
             int mouseX,
@@ -63,6 +63,6 @@ public class LanShareButton extends Button {
                 this.getY() + (this.getHeight() - 8) / 2,
                 0xFFFFFF);
     }
+    ^///?}
     *///?}
-    //?}
 }

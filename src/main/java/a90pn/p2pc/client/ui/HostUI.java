@@ -247,8 +247,8 @@ public class HostUI extends BaseScreen {
         server.setUsesAuthentication(!this.offline);
         // 1.21.11 起原版移除了 setPvpAllowed，该开关在新版本不生效
         //? if <1.21.11 {
-        /*server.setPvpAllowed(this.pvp);
-        *///?}
+        server.setPvpAllowed(this.pvp);
+        //?}
         server.setMotd(motd);
 
         HostSettings.setLastPort(actualPort);

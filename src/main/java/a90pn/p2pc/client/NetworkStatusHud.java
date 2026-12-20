@@ -11,6 +11,7 @@ import a90pn.p2pc.ffi.ConnectionSnapshot;
 import a90pn.p2pc.ffi.TunnelPhase;
 import a90pn.p2pc.ffi.TunnelState;
 import a90pn.p2pc.ffi.TunnelStatus;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 
@@ -23,14 +24,14 @@ import java.util.List;
  * 贴图：loading_frames.png（打洞中转圈）、alternate_node.png（直连切中继后短暂显示）、high_ping.png（RTT 超阈值）。
  */
 //? if fabric {
-/*//? if <1.21.11 {
-/^public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback {
-^///?} else {
-public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement {
-//?}
-*///?} else {
-public final class NetworkStatusHud {
-//?}
+//? if <1.21.11 {
+public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback {
+//?} else {
+/*public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement {
+*///?}
+//?} else {
+/*public final class NetworkStatusHud {
+*///?}
     /** 共享实例：Fabric 回调需要对象，NeoForge 事件直接调它。 */
     public static final NetworkStatusHud INSTANCE = new NetworkStatusHud();
 
@@ -69,13 +70,13 @@ public final class NetworkStatusHud {
 
     /** Fabric 的 HUD 回调，只画图标，不拦截输入。 */
     //? if fabric {
-    /*//? if <1.21.11 {
-    /^@Override
+    //? if <1.21.11 {
+    @Override
     public void onHudRender(net.minecraft.client.gui.GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
-    ^///?} else {
-    //? if <26.3 {
+    //?} else {
+    /*//? if <26.3 {
     @Override
     public void render(net.minecraft.client.gui.GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         this.render(guiGraphics);
@@ -87,8 +88,8 @@ public final class NetworkStatusHud {
         this.render(guiGraphics);
     }
     ^///?}
-    //?}
     *///?}
+    //?}
 
     /** 直接绘制到给定的绘制对象（旧版本是 GuiGraphics，26.3 起是 GuiGraphicsExtractor）。 */
     public void render(Object guiGraphics) {
