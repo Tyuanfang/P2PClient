@@ -35,9 +35,8 @@ public class P2PC {
 ^///?} else {
 @net.minecraftforge.fml.common.Mod("p2pc")
 public class P2PC {
-	//? if <1.21.11 {
-	// Forge 1.21.1 的 GUI 覆盖层事件挂在 mod 总线上，只有构造器能拿到 IEventBus。
-	// FML 的 FMLModContainer 只接受 (FMLJavaModLoadingContext) 或 () 两种构造器，不能直接写 IEventBus。
+	// 1.21.1–1.21.10 的 Forge 可以从构造器拿到 mod 总线；1.21（51.x）与 1.21.11+ 只认无参构造器。
+	//? if >=1.21.1 && <1.21.11 {
 	public P2PC(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext context) {
 		P2PC.bootstrap();
 		if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT) {

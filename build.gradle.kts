@@ -90,6 +90,22 @@ plugins.withId("java") {
         jvmArgs("--enable-native-access=ALL-UNNAMED")
     }
 
+    // 1.21 的 Forge / NeoForge 自带的 ASM 太旧，读不了 JDK 25 或 Java 22 编译的类文件：
+    // - 1.21-forge（Forge 51.0.33）带 ASM 9.7，在 JDK 25 下算帧时读 JDK 核心类（major 69）报
+    //   "Unsupported class file major version 69"；
+    // - 1.21-neoforge（NeoForge 21.0.167）带 ASM 9.5，扫描我们用 Java 22 编译的类（major 66）报错。
+    // 抬到 1.21.1-forge 实际在用、能在 JDK 25 上跑通的 9.9.1。
+    if (stonecutter.current.version == "1.21" && (project.mod.isForge || project.mod.isNeoforge)) {
+        configurations.configureEach {
+            resolutionStrategy.eachDependency {
+                if (requested.group == "org.ow2.asm") {
+                    useVersion("9.9.1")
+                    because("1.21 的 Forge/NeoForge 自带 ASM 太旧，读不了新版本的类文件")
+                }
+            }
+        }
+    }
+
     // Forge（LexForge）不读 mods.toml 里的 [[mixins]]（那是 NeoForge 的扩展）：
     // 打包后靠 jar 清单的 MixinConfigs 属性发现配置，开发运行（runClient 等）靠命令行 --mixin.config。
     // 不补的话 Forge 上所有 Mixin（社交界面、HUD、ScreenAccessor）都不会生效。

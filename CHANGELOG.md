@@ -18,4 +18,7 @@ fix(all): 大规模缝补bug中
 16. 房主界面按窗口宽度换行状态文字、重进时显示就绪状态，并为小窗口增加压缩布局
 17. 暂停界面房间按钮文案跟随隧道状态；多人游戏按钮改为按文本定位，避免 NeoForge 插入按钮导致错位
 18. SculkManager 忽略单次连接 accept 失败，不再向界面推送红字错误；
-无相关 issue
+19. 按1.21.11节点重渲染条件注释分段，启用 Fabric/1.21.1 分支，P2PC 移除重复的 NeoForge 构造器
+20. 新增 tools/idea_mcp_call.py，从 UTF-8 JSON 文件读取参数调用 IDEA MCP
+21. 在 1.21 的 Forge/NeoForge 上强制使用 ASM 9.9.1，避免自带旧 ASM 无法读取 JDK 25/Java 22 类
+    无相关 issue
