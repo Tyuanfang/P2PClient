@@ -2,10 +2,17 @@
 
 use std::time::Duration;
 
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
+
 use super::*;
 
 /// 半关闭后等待另一方向排空的超时。
 const DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
+/// 桥接时每个方向用的拷贝缓冲区大小。
+///
+/// `tokio::io::copy` 默认只有 8 KiB；游戏流量里既有很小的包（移动、聊天），
+/// 也有整块的区块数据，放大到 32 KiB 可以减少系统调用，也更容易凑出接近整包的 QUIC 帧。
+const COPY_BUFFER_SIZE: usize = 32 * 1024;
 
 /// 判断桥接错误是否仅表示任一端已经正常或主动断开。
 pub(super) fn is_connection_closed(error: &crate::error::SculkError) -> bool {
@@ -39,15 +46,17 @@ pub(super) async fn bridge(
     tcp: TcpStream,
 ) -> crate::Result<()> {
     let (mut tcp_read, mut tcp_write) = tcp.into_split();
+    let mut tcp_to_quic = vec![0u8; COPY_BUFFER_SIZE];
+    let mut quic_to_tcp = vec![0u8; COPY_BUFFER_SIZE];
 
     tokio::select! {
-        r = tokio::io::copy(&mut tcp_read, &mut send) => {
+        r = copy_with_buffer(&mut tcp_read, &mut send, &mut tcp_to_quic) => {
             let _ = send.finish();
             r.map_err(|e| crate::error::TunnelError::BridgeTcpToQuic(e.into()))?;
             // TCP->QUIC 方向结束，等待 QUIC->TCP 方向排空
             match tokio::time::timeout(
                 DRAIN_TIMEOUT,
-                tokio::io::copy(&mut recv, &mut tcp_write),
+                copy_with_buffer(&mut recv, &mut tcp_write, &mut quic_to_tcp),
             ).await {
                 Ok(result) => {
                     result.map_err(|e| {
@@ -57,12 +66,12 @@ pub(super) async fn bridge(
                 Err(_) => tracing::debug!("quic->tcp drain timed out"),
             }
         }
-        r = tokio::io::copy(&mut recv, &mut tcp_write) => {
+        r = copy_with_buffer(&mut recv, &mut tcp_write, &mut quic_to_tcp) => {
             r.map_err(|e| crate::error::TunnelError::BridgeQuicToTcp(e.into()))?;
             // QUIC->TCP 方向结束，等待 TCP->QUIC 方向排空
             let drain = tokio::time::timeout(
                 DRAIN_TIMEOUT,
-                tokio::io::copy(&mut tcp_read, &mut send),
+                copy_with_buffer(&mut tcp_read, &mut send, &mut tcp_to_quic),
             ).await;
             let _ = send.finish();
             match drain {
@@ -77,6 +86,27 @@ pub(super) async fn bridge(
     }
 
     Ok(())
+}
+
+/// 与 `tokio::io::copy` 语义相同，但用调用方给的缓冲区（默认实现只有 8 KiB）。
+async fn copy_with_buffer<R, W>(
+    reader: &mut R,
+    writer: &mut W,
+    buffer: &mut [u8],
+) -> std::io::Result<u64>
+where
+    R: AsyncRead + Unpin + ?Sized,
+    W: AsyncWrite + Unpin + ?Sized,
+{
+    let mut copied = 0u64;
+    loop {
+        let read = reader.read(buffer).await?;
+        if read == 0 {
+            return Ok(copied);
+        }
+        writer.write_all(&buffer[..read]).await?;
+        copied += read as u64;
+    }
 }
 
 #[cfg(test)]

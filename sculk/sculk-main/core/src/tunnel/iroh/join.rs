@@ -323,6 +323,10 @@ async fn join_accept_loop(
             .await
             .map_err(|e| crate::error::TunnelError::AcceptLocalTcpClient(e.into()))?;
         tracing::info!(%peer, "MC client connected");
+        // 关闭 Nagle：避免本地小包（移动、聊天）被攒批，多出几十毫秒延迟。
+        if let Err(e) = tcp.set_nodelay(true) {
+            tracing::debug!(%peer, "failed to set TCP_NODELAY: {e}");
+        }
 
         let conn = conn.clone();
         tokio::spawn(async move {

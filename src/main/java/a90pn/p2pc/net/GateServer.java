@@ -78,8 +78,11 @@ public final class GateServer {
                 GateNet.sendToPlayer(player, GateProtocol.pack(GateProtocol.S2C_ACCEPT));
                 return;
             }
-            if (queue.stream().anyMatch(entry -> entry.id.equals(id))) {
-                return;
+            // 队列最多 3 个元素，普通循环比 stream 少一次每次握手都会发生的分配。
+            for (Pending entry : queue) {
+                if (entry.id.equals(id)) {
+                    return;
+                }
             }
             if (queue.size() >= MAX_PENDING) {
                 GateNet.sendToPlayer(player, GateProtocol.pack(GateProtocol.S2C_BUSY));
@@ -146,6 +149,10 @@ public final class GateServer {
 
     /** 房主端每 tick 调用：处理握手超时与延迟踢人。 */
     public static void tick(MinecraftServer server) {
+        // 绝大多数时候两个表都是空的（没开加入验证/没人申请），直接跳过本轮 tick。
+        if (handshakes.isEmpty() && kicking.isEmpty()) {
+            return;
+        }
         long now = System.currentTimeMillis();
         handshakes.entrySet().removeIf(entry -> {
             if (now < entry.getValue()) {

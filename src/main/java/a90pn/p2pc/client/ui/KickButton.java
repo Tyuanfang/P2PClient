@@ -9,11 +9,11 @@ import net.minecraft.network.chat.Component;
  */
 public class KickButton extends IconButton {
     private static final Object TEXTURE_IDLE =
-            Textures.of("p2pc", "textures/gui/no_button.png");
+            Textures.of("p2pc", "textures/gui/kick_button.png");
     private static final Object TEXTURE_HOVER =
-            Textures.of("p2pc", "textures/gui/no_button_highlighted.png");
+            Textures.of("p2pc", "textures/gui/kick_button_highlighted.png");
     private static final Object TEXTURE_DISABLED =
-            Textures.of("p2pc", "textures/gui/no_button_disabled.png");
+            Textures.of("p2pc", "textures/gui/kick_button_disabled.png");
 
     public KickButton(int x, int y, Component message, Component tooltip, OnPress onPress) {
         super(x, y, message, tooltip, onPress, TEXTURE_IDLE, TEXTURE_HOVER, TEXTURE_DISABLED);

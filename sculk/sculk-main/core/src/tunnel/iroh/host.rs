@@ -305,6 +305,11 @@ async fn host_handle_conn(
                     return;
                 }
             };
+            // 关闭 Nagle：本地回环上转发的是游戏小包（移动、聊天、方块操作），
+            // 等合包会凭空多出延迟；失败只记日志，不影响转发。
+            if let Err(e) = tcp.set_nodelay(true) {
+                tracing::debug!(%target_addr, "failed to set TCP_NODELAY: {e}");
+            }
             let _bridge = status.as_ref().map(|status| status.bridge_started());
 
             if let Err(e) = bridge(send, recv, tcp).await {
