@@ -3,9 +3,19 @@ package a90pn.p2pc.mixin;
 import net.minecraft.client.gui.Gui;
 import org.spongepowered.asm.mixin.Mixin;
 
+//? if <1.21 {
+/*import a90pn.p2pc.compat.BaseScreen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+*///?}
+
 //? if forge && <1.21.1 {
 
-/*import net.minecraft.client.gui.GuiGraphics;
+/*import a90pn.p2pc.client.NetworkStatusHud;
+import net.minecraft.client.gui.GuiGraphics;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -15,6 +25,7 @@ import net.minecraft.client.DeltaTracker;
 *///?}
 //? if neoforge && <1.21 {
 /*// NeoForge 1.20.1（47.x）与 Forge 47 共用 Gui.render 签名。
+import a90pn.p2pc.client.NetworkStatusHud;
 import net.minecraft.client.gui.GuiGraphics;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -30,6 +41,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Gui.class)
 public class GuiHudMixin {
+//? if <1.21 {
+    /*@Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    private void p2pc$hideHudOnOwnScreens(GuiGraphics graphics, float partialTick, CallbackInfo callback) {
+        if (Minecraft.getInstance().screen instanceof BaseScreen) {
+            callback.cancel();
+        }
+    }
+*///?}
 //? if forge && <1.21.1 {
 
 /*//? if <1.21 {

@@ -1,6 +1,11 @@
 package a90pn.p2pc.compat;
 
+import a90pn.p2pc.mixin.SocialInteractionsScreenAccessor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsPlayerList;
+//? if <1.21 {
+/*import a90pn.p2pc.mixin.AbstractSelectionListAccessor;
+*///?}
 
 /**
  * 社交界面玩家列表的几何信息。
@@ -9,6 +14,17 @@ import net.minecraft.client.gui.screens.social.SocialInteractionsPlayerList;
  */
 public final class ListGeometry {
     private ListGeometry() {
+    }
+
+    /**
+     * 找社交界面的玩家列表。1.20.1 的列表由 Screen.render 直接绘制，不在 Screen.children()
+     * 里（1.21 起才 addRenderableWidget 进去），所以统一走 SocialInteractionsScreen 的字段访问器。
+     */
+    public static SocialInteractionsPlayerList find(Screen screen) {
+        if (screen instanceof SocialInteractionsScreenAccessor accessor) {
+            return accessor.p2pc$playerList();
+        }
+        return null;
     }
 
     public static int x(SocialInteractionsPlayerList list) {

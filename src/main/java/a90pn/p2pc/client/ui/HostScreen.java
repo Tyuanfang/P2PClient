@@ -212,8 +212,11 @@ public class HostScreen extends BaseScreen {
             if (server != null) {
                 // 恢复开放前的正版验证设置。
                 server.setUsesAuthentication(this.previousOnlineMode);
+                // 停止 P2PC 房间时一并关掉原版的「对局域网开放」，窗口标题才会回到单人世界。
+                a90pn.p2pc.compat.Ports.unpublishServer(server);
             }
             a90pn.p2pc.compat.ScreenSwap.to(minecraft, this.parent);
+            minecraft.updateTitle();
         }
     }
 

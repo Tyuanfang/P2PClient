@@ -7,7 +7,6 @@ import a90pn.p2pc.compat.ListGeometry;
 import a90pn.p2pc.ffi.ConnectionSnapshot;
 import a90pn.p2pc.ffi.TunnelStatus;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsPlayerList;
 import net.minecraft.network.chat.Component;
@@ -38,18 +37,8 @@ public final class SocialScreenBadge {
             return;
         }
 
-        // 借用原版玩家列表的位置和宽度，不依赖私有字段，跨版本可用。
-        List<? extends GuiEventListener> children = screen.children();
-        if (children == null || children.isEmpty()) {
-            return;
-        }
-        SocialInteractionsPlayerList playerList = null;
-        for (GuiEventListener child : children) {
-            if (child instanceof SocialInteractionsPlayerList list) {
-                playerList = list;
-                break;
-            }
-        }
+        // 1.20.1 的列表不在 Screen.children() 里，统一走 ListGeometry 的访问器。
+        SocialInteractionsPlayerList playerList = ListGeometry.find(screen);
         if (playerList == null) {
             return;
         }

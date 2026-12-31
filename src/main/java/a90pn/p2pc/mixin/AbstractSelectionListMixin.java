@@ -2,6 +2,14 @@ package a90pn.p2pc.mixin;
 
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import org.spongepowered.asm.mixin.Mixin;
+//? if <1.21 {
+/*import a90pn.p2pc.client.GateHostPanel;
+import net.minecraft.client.gui.screens.social.SocialInteractionsPlayerList;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+*///?}
 
 /**
  * 1.20.1 的 AbstractSelectionList 没有 visible 开关（1.21 才加入），审核页打开时

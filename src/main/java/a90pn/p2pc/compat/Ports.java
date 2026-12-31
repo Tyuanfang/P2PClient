@@ -23,4 +23,20 @@ public final class Ports {
         return server.publishServer(MinecraftServer.MultiplayerScope.LAN, allowCommands, port);
         *///?}
     }
+
+    /**
+     * 关闭「对局域网开放」（撤回 {@link #publishServer} 的状态）。
+     *
+     * <p>26.3 起有 {@code MinecraftServer#unpublishServer()}；更早的版本没有这个方法，
+     * 只能把 {@code IntegratedServer.publishedPort} 置回 -1。</p>
+     */
+    public static void unpublishServer(MinecraftServer server) {
+        //? if <26.3 {
+        if (server instanceof net.minecraft.client.server.IntegratedServer integratedServer) {
+            ((a90pn.p2pc.mixin.IntegratedServerAccessor) integratedServer).p2pc$setPublishedPort(-1);
+        }
+        //?} else {
+        /*server.unpublishServer();
+        *///?}
+    }
 }

@@ -114,12 +114,7 @@ public final class SocialKickPanel {
     }
 
     private static SocialInteractionsPlayerList findList(Screen screen) {
-        for (GuiEventListener child : screen.children()) {
-            if (child instanceof SocialInteractionsPlayerList list) {
-                return list;
-            }
-        }
-        return null;
+        return a90pn.p2pc.compat.ListGeometry.find(screen);
     }
 
     private static KickButton findButton(PlayerEntry entry) {

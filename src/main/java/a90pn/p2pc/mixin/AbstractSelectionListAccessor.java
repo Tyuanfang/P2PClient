@@ -3,6 +3,9 @@ package a90pn.p2pc.mixin;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
+//? if <1.21 {
+/*import org.spongepowered.asm.mixin.gen.Accessor;
+*///?}
 
 /**
  * 访问器：1.21 / 1.21.1 里 AbstractSelectionList 的 getRowTop / getRowBottom 是 protected，

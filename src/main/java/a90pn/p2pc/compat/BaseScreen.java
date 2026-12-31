@@ -23,6 +23,10 @@ public abstract class BaseScreen extends Screen {
             int mouseX,
             int mouseY,
             float partialTick) {
+        //? if <1.21 {
+        /*// 1.20.1 的 Screen.render 不会自己铺背景，这里补上原版那层压暗渐变。
+        this.renderBackground(graphics);
+        *///?}
         super.render(graphics, mouseX, mouseY, partialTick);
         this.drawContents(graphics, mouseX, mouseY, partialTick);
     }
