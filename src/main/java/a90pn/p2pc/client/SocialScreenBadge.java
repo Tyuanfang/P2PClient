@@ -3,6 +3,7 @@ package a90pn.p2pc.client;
 import a90pn.p2pc.P2PC;
 import a90pn.p2pc.Sculk.SculkManager;
 import a90pn.p2pc.compat.Gfx;
+import a90pn.p2pc.compat.ListGeometry;
 import a90pn.p2pc.ffi.ConnectionSnapshot;
 import a90pn.p2pc.ffi.TunnelStatus;
 import net.minecraft.client.Minecraft;
@@ -56,7 +57,7 @@ public final class SocialScreenBadge {
         // 列表控件本身是整屏宽（背景贴图铺满整屏），真正的玩家列在中列，用 rowLeft/rowWidth。
         int left = playerList.getRowLeft();
         int width = playerList.getRowWidth();
-        int bottom = playerList.getY() + playerList.getHeight();
+        int bottom = ListGeometry.y(playerList) + ListGeometry.height(playerList);
 
         SculkManager manager = P2PC.manager();
         TunnelStatus status = manager == null ? null : manager.getTunnelStatus();
@@ -70,7 +71,7 @@ public final class SocialScreenBadge {
         }
 
         // 最多画到列表高度的一半，避免盖住原版内容。
-        int maxRows = Math.max(1, Math.min(count, (playerList.getHeight() / ROW_HEIGHT) / 2));
+        int maxRows = Math.max(1, Math.min(count, (ListGeometry.height(playerList) / ROW_HEIGHT) / 2));
         for (int index = 0; index < maxRows; index++) {
             ConnectionSnapshot snapshot = connections.get(index);
             int rowY = bottom - (index + 1) * ROW_HEIGHT;

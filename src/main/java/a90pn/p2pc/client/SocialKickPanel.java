@@ -2,6 +2,7 @@ package a90pn.p2pc.client;
 
 import a90pn.p2pc.client.ui.KickButton;
 import a90pn.p2pc.compat.Gfx;
+import a90pn.p2pc.compat.ListGeometry;
 import a90pn.p2pc.mixin.AbstractSelectionListAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -46,8 +47,8 @@ public final class SocialKickPanel {
         }
         UUID self = minecraft.player.getUUID();
         List<PlayerEntry> entries = list.children();
-        int listTop = list.getY();
-        int listBottom = listTop + list.getHeight();
+        int listTop = ListGeometry.y(list);
+        int listBottom = listTop + ListGeometry.height(list);
 
         boolean scissor = false;
         for (int index = 0; index < entries.size(); index++) {
@@ -101,7 +102,8 @@ public final class SocialKickPanel {
                 continue;
             }
             if (!scissor) {
-                Gfx.enableScissor(graphics, list.getX(), listTop, list.getX() + list.getWidth(), listBottom);
+                Gfx.enableScissor(graphics, ListGeometry.x(list), listTop,
+                        ListGeometry.x(list) + ListGeometry.width(list), listBottom);
                 scissor = true;
             }
             button.draw(graphics, mouseX, mouseY);

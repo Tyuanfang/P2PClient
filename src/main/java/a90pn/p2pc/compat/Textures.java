@@ -14,7 +14,9 @@ public final class Textures {
 
     /** 解析 {@code namespace:path} 形式的贴图 id。 */
     public static Object parse(String path) {
-        //? if <1.21.11 {
+        //? if <1.21 {
+        /*return new net.minecraft.resources.ResourceLocation(path);
+        *///?} else if <1.21.11 {
         return net.minecraft.resources.ResourceLocation.parse(path);
         //?} else {
         /*return net.minecraft.resources.Identifier.parse(path);
@@ -23,7 +25,9 @@ public final class Textures {
 
     /** 用命名空间 + 路径拼一个贴图 id。 */
     public static Object of(String namespace, String path) {
-        //? if <1.21.11 {
+        //? if <1.21 {
+        /*return new net.minecraft.resources.ResourceLocation(namespace, path);
+        *///?} else if <1.21.11 {
         return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(namespace, path);
         //?} else {
         /*return net.minecraft.resources.Identifier.fromNamespaceAndPath(namespace, path);

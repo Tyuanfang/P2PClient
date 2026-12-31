@@ -1,7 +1,8 @@
 param(
     [switch]$DryRun,
     [string]$ReleaseType = "",
-    [switch]$SkipPrompt
+    [switch]$SkipPrompt,
+    [switch]$log
 )
 
 $ErrorActionPreference = "Stop"
@@ -84,4 +85,11 @@ Write-Host "RELEASE_TYPE : $([Environment]::GetEnvironmentVariable('RELEASE_TYPE
 Write-Host ""
 
 & (Join-Path $root "gradlew.bat") publishMods --console=plain
+
+#log清理
+if($log)
+{
+    Wtire-Host "清理log日志中，若希望保留请使用参数-log"
+    Get-ChildItem -Path . -Filter *.log -File -Recurse | Remove-Item -Verbose
+}
 exit $LASTEXITCODE

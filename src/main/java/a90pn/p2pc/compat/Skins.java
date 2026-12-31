@@ -17,7 +17,9 @@ public final class Skins {
 
     /** 取一个会缓存的皮肤提供者（同原版 PlayerEntry 的 skinGetter）。 */
     public static Object lookup(GameProfile profile) {
-        //? if <1.21.11 {
+        //? if <1.21 {
+        /*return Minecraft.getInstance().getSkinManager().getInsecureSkinLocation(profile);
+        *///?} else if <1.21.11 {
         return Minecraft.getInstance().getSkinManager().lookupInsecure(profile);
         //?} else {
         /*return Minecraft.getInstance().getSkinManager().createLookup(profile, true);
@@ -29,7 +31,11 @@ public final class Skins {
         if (lookup == null) {
             return null;
         }
+        //? if <1.21 {
+        /*return lookup;
+        *///?} else {
         return ((Supplier<?>) lookup).get();
+        //?}
     }
 
     /** 画一张 size×size 的玩家头像。 */
@@ -37,7 +43,12 @@ public final class Skins {
         if (skin == null) {
             return;
         }
-        //? if <1.21.11 {
+        //? if <1.21 {
+        /*net.minecraft.client.gui.components.PlayerFaceRenderer.draw(
+                (net.minecraft.client.gui.GuiGraphics) graphics,
+                (net.minecraft.resources.ResourceLocation) skin,
+                x, y, size);
+        *///?} else if <1.21.11 {
         net.minecraft.client.gui.components.PlayerFaceRenderer.draw(
                 (net.minecraft.client.gui.GuiGraphics) graphics,
                 (net.minecraft.client.resources.PlayerSkin) skin,

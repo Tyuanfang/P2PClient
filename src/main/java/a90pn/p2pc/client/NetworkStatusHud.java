@@ -11,7 +11,6 @@ import a90pn.p2pc.ffi.ConnectionSnapshot;
 import a90pn.p2pc.ffi.TunnelPhase;
 import a90pn.p2pc.ffi.TunnelState;
 import a90pn.p2pc.ffi.TunnelStatus;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 
@@ -70,21 +69,29 @@ public final class NetworkStatusHud implements net.fabricmc.fabric.api.client.re
 
     /** Fabric 的 HUD 回调，只画图标，不拦截输入。 */
     //? if fabric {
-    //? if <1.21.11 {
+    //? if <1.21 {
+    /*@Override
+    public void onHudRender(net.minecraft.client.gui.GuiGraphics guiGraphics, float tickDelta) {
+        this.render(guiGraphics);
+    }
+    *///?} else if <1.21.11 {
     @Override
-    public void onHudRender(net.minecraft.client.gui.GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+    public void onHudRender(net.minecraft.client.gui.GuiGraphics guiGraphics,
+            net.minecraft.client.DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
     //?} else {
     /*//? if <26.3 {
     @Override
-    public void render(net.minecraft.client.gui.GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+    public void render(net.minecraft.client.gui.GuiGraphics guiGraphics,
+            net.minecraft.client.DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
     //?} else {
     /^@Override
     public void extractRenderState(
-            net.minecraft.client.gui.GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+            net.minecraft.client.gui.GuiGraphicsExtractor guiGraphics,
+            net.minecraft.client.DeltaTracker deltaTracker) {
         this.render(guiGraphics);
     }
     ^///?}

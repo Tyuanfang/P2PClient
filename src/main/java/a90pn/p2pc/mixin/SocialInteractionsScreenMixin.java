@@ -113,8 +113,10 @@ public abstract class SocialInteractionsScreenMixin {
      * Screen 只调 repositionElements() 不重新 init()，原版会把三个标签重新排成三列；
      * 在它之后重新排回四列、同步审核标签的位置。
      */
+    //? if >=1.21 {
     @Inject(method = "repositionElements", at = @At("TAIL"))
     private void p2pc$relayout(CallbackInfo callback) {
         GateHostPanel.relayout((net.minecraft.client.gui.screens.Screen) (Object) this);
     }
+    //?}
 }

@@ -22,6 +22,12 @@ modSettings {
                         .prop("forge_version")
                         .substringAfter("-")
                         .substringBefore(".")
+                } else if (stonecutter.current.version == "1.20.1" && project.mod.isNeoforge) {
+                    // NeoForge 1.20.1 仍由 FML 47 读取 META-INF/mods.toml，并声明对 forge 的依赖。
+                    project.mod
+                        .prop("neoforge_version")
+                        .substringAfter("-")
+                        .substringBefore(".")
                 } else {
                     ""
                 },
@@ -48,6 +54,75 @@ publishMods {
 // ---------------------------------------------------------------------------
 
 plugins.withId("java") {
+    // NeoForge 1.20.1（47.x）仍是基于 Forge 47 的旧架构：FML 与运行时仍走 SRG，
+    // Loom 的 NEOFORGE 平台却假定 Mojang 运行时（不注册 SrgProvider，会在重映射
+    // FML loader 时 NPE）。这里让 Loom 按 FORGE 平台处理这个节点；模组元数据、
+    // Stonecraft 的 loader 判断仍保持 neoforge。platform 是懒读取的 extra，
+    // 必须在任何 getPlatform() 之前改掉。
+    if (stonecutter.current.version == "1.20.1" && project.mod.isNeoforge) {
+        project.extra["loom.platform"] = "forge"
+        // 插件 apply 期间（Stonecraft 配置 run 时）平台的 Lazy provider 已被求值并缓存成
+        // NEOFORGE，仅改 extra 不够；把 extension 里的 platform provider 一起换成 FORGE。
+        val loomExtension = project.extensions.getByName("loom")
+        var platformOwner: Class<*>? = loomExtension.javaClass
+        while (platformOwner != null && platformOwner.declaredFields.none { it.name == "platform" }) {
+            platformOwner = platformOwner.superclass
+        }
+        checkNotNull(platformOwner) { "[p2pc] 找不到 Loom 的 platform provider 字段" }
+        val platformField = platformOwner.getDeclaredField("platform")
+        platformField.isAccessible = true
+        platformField.set(loomExtension, project.provider { net.fabricmc.loom.util.ModPlatform.FORGE })
+        // LoomConfigurations 在插件 apply 时已按 NEOFORGE 跑过，不会再有 `forge` 配置；
+        // 按 Loom 的 Role.RESOLVABLE + 非传递配置手动补一个，并补齐它当时没加的 Forge 专属工具依赖。
+        val forgeConfiguration = configurations.maybeCreate("forge")
+        forgeConfiguration.isCanBeConsumed = false
+        forgeConfiguration.isCanBeResolved = true
+        forgeConfiguration.isTransitive = false
+        dependencies.add("forgeExtra", "dev.architectury:architectury-naming-service:2.0.9")
+        dependencies.add("forgeExtra", "dev.architectury:architectury-mixin-remapper-service:2.0.9")
+        dependencies.add("forgeExtra", "dev.architectury:mcp-annotations:2.0.9")
+    }
+
+    // Forge/NeoForge 1.20.1 的 userdev 库列表里是 org.spongepowered:mixin:0.8.5，
+    // 这个版本不在 Maven Central；NeoForge 仓库又按 group 过滤，只放行 net.neoforged/cpw.mods。
+    // 补上 Mixin 官方仓库，否则 1.20.1 的 detached minecraft_classpath 解析不到。
+    if (stonecutter.current.version == "1.20.1" && (project.mod.isForge || project.mod.isNeoforge)) {
+        repositories.maven("https://repo.spongepowered.org/repository/maven-public/") {
+            name = "SpongePowered"
+            content { includeGroup("org.spongepowered") }
+        }
+    }
+
+    // NeoForge 1.20.1（47.x）还没改用 net.neoforged:neoforge 坐标，构件发布在
+    // net.neoforged:forge 下（userdev/installer/universal 也是同 artifactId）。
+    // Stonecraft 按新坐标给 neoForge 配置加了依赖，Loom 会按这个依赖的坐标去解析
+    // userdev，所以必须在 Loom 的 DependencyProvider 读取前把这里登记的坐标整个换掉。
+    if (stonecutter.current.version == "1.20.1" && project.mod.isNeoforge) {
+        val neoForgeConfiguration = configurations.getByName("neoForge")
+        val legacyDependencies =
+            neoForgeConfiguration.dependencies
+                .filter { it.group == "net.neoforged" && it.name == "neoforge" }
+                .toList()
+        if (legacyDependencies.isNotEmpty()) {
+            neoForgeConfiguration.dependencies.removeAll(legacyDependencies)
+            project.dependencies.add(
+                "neoForge",
+                "net.neoforged:forge:${project.mod.prop("neoforge_version")}",
+            )
+        }
+        // 平台已切到 FORGE，Loom 的 ForgeProvider 只读 `forge` 配置；该配置由 Loom 在
+        // afterEvaluate 里注册，这里用匹配钩子等它出现后补依赖，避免提前创建同名配置。
+        configurations.matching { it.name == "forge" }.configureEach {
+            if (dependencies.none { it.group == "net.neoforged" && it.name == "forge" }) {
+                dependencies.add(
+                    project.dependencies.create(
+                        "net.neoforged:forge:${project.mod.prop("neoforge_version")}",
+                    ),
+                )
+            }
+        }
+    }
+
     // Stonecraft 按 MC 版本给的是 Java 21（1.21.1），但生成的 UniFFI 绑定用的是
     // Project Panama FFM，Java 22 才在正式版里可用，所以 1.21.x 统一抬到 22；
     // 26.x 的原版和加载器构件本身就是按 Java 25 编译的，只能跟着用 25。
@@ -90,12 +165,16 @@ plugins.withId("java") {
         jvmArgs("--enable-native-access=ALL-UNNAMED")
     }
 
-    // 1.21 的 Forge / NeoForge 自带的 ASM 太旧，读不了 JDK 25 或 Java 22 编译的类文件：
+    // 1.20.1 与 1.21 的 Forge / NeoForge 自带的 ASM 太旧，读不了 JDK 25 或 Java 22 编译的类文件：
     // - 1.21-forge（Forge 51.0.33）带 ASM 9.7，在 JDK 25 下算帧时读 JDK 核心类（major 69）报
     //   "Unsupported class file major version 69"；
     // - 1.21-neoforge（NeoForge 21.0.167）带 ASM 9.5，扫描我们用 Java 22 编译的类（major 66）报错。
     // 抬到 1.21.1-forge 实际在用、能在 JDK 25 上跑通的 9.9.1。
-    if (stonecutter.current.version == "1.21" && (project.mod.isForge || project.mod.isNeoforge)) {
+    // 1.20.1（Forge 47 / NeoForge 47）带的是 ASM 9.5，同样需要抬到 9.9.1。
+    if (
+        (stonecutter.current.version == "1.21" || stonecutter.current.version == "1.20.1") &&
+            (project.mod.isForge || project.mod.isNeoforge)
+    ) {
         configurations.configureEach {
             resolutionStrategy.eachDependency {
                 if (requested.group == "org.ow2.asm") {
@@ -146,10 +225,14 @@ plugins.withId("java") {
         }
     }
 
-    // Forge（LexForge）不读 mods.toml 里的 [[mixins]]（那是 NeoForge 的扩展）：
+    // Forge（LexForge）不读 mods.toml 里的 [[mixins]]（那是新版 NeoForge 的扩展）；
+    // NeoForge 1.20.1 还是 FML 47，同样只认 mods.toml、不认 neoforge.mods.toml 里的 mixins 扩展。
     // 打包后靠 jar 清单的 MixinConfigs 属性发现配置，开发运行（runClient 等）靠命令行 --mixin.config。
     // 不补的话 Forge 上所有 Mixin（社交界面、HUD、ScreenAccessor）都不会生效。
-    if (project.mod.isForge) {
+    if (
+        project.mod.isForge ||
+            (project.mod.isNeoforge && stonecutter.current.version == "1.20.1")
+    ) {
         tasks.withType<Jar>().configureEach {
             manifest.attributes["MixinConfigs"] = "p2pc.mixins.json"
         }
@@ -190,7 +273,10 @@ plugins.withId("java") {
         // （Stonecutter 的注释预处理只作用于 Java 源码，资源文件只能走 Gradle 过滤。）
         // Forge 自带的上游 Mixin 0.8.7 最高只认到 JAVA_21（NeoForge/Fabric 用修补版，支持更高），
         // 给 Forge 写 JAVA_22/JAVA_25 会在启动时直接报 CompatibilityLevel 不识别。
+        // 1.20.1 的 Forge 47 / NeoForge 47 带的是 Mixin 0.8.5，最高只认到 JAVA_18。
         val mixinJavaLevel = when {
+            stonecutter.current.version == "1.20.1" &&
+                (project.mod.isForge || project.mod.isNeoforge) -> "JAVA_18"
             project.mod.isForge -> "JAVA_21"
             stonecutter.current.version.startsWith("26.") -> "JAVA_25"
             else -> "JAVA_22"
@@ -214,6 +300,30 @@ plugins.withId("java") {
         doFirst {
             if (missingPlatforms.isNotEmpty()) {
                 println("[p2pc] 缺少这些平台的原生库（可接受：CI 会为其他平台补上）：$missingPlatforms")
+            }
+        }
+    }
+
+    // NeoForge 1.20.1（FML 47）会把自己的 mod 文件当资源包加载，缺 pack.mcmeta 时整包资源
+    // （语言、贴图）都不生效。Stonecraft 只为 Forge 生成 pack.mcmeta，对 NeoForge 还会在
+    // processResources 里 exclude 掉它，所以给这个节点补一份与 Forge 节点相同的元数据。
+    if (stonecutter.current.version == "1.20.1" && project.mod.isNeoforge) {
+        tasks.withType<ProcessResources>().configureEach {
+            doLast {
+                val packMeta = destinationDirectory.asFile.get().resolve("pack.mcmeta")
+                if (!packMeta.exists()) {
+                    val description = project.mod.description.replace("\\", "\\\\").replace("\"", "\\\"")
+                    val json =
+                        """
+                        {
+                          "pack": {
+                            "pack_format": 15,
+                            "description": "$description"
+                          }
+                        }
+                        """.trimIndent() + "\n"
+                    packMeta.writeText(json, Charsets.UTF_8)
+                }
             }
         }
     }

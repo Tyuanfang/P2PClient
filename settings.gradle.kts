@@ -26,6 +26,7 @@ stonecutter {
             for (it in loaders) version("$version-$it", version)
         }
 
+        mc("1.20.1", "fabric", "forge", "neoforge")
         mc("1.21", "fabric", "forge", "neoforge")
         mc("1.21.1", "fabric", "forge", "neoforge")
         mc("1.21.11", "fabric", "forge", "neoforge")

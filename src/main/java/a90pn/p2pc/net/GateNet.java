@@ -13,7 +13,7 @@ public final class GateNet {
     private GateNet() {
     }
 
-    //? if forge {
+    //? if forge && >=1.21 {
     /*// Forge 的通道是静态的，类加载时创建即可；optional() 允许对端没装本模组。
     // 1.21.11 起原版把 ResourceLocation 改名成 Identifier，通道名的类型也要跟着换。
     //? if <1.21.11 {
@@ -31,11 +31,28 @@ public final class GateNet {
                     .optional()
                     .simpleChannel();
     *///?}
+    //? if forge && <1.21 {
+    /*// Forge 47 以及基于它的 NeoForge 1.20.1 仍使用旧式 SimpleChannel。
+    private static final net.minecraft.resources.ResourceLocation LEGACY_CHANNEL_ID =
+            new net.minecraft.resources.ResourceLocation(GateProtocol.NAMESPACE, GateProtocol.PATH);
+    private static final net.minecraftforge.network.simple.SimpleChannel LEGACY_CHANNEL =
+            net.minecraftforge.network.NetworkRegistry.newSimpleChannel(
+                    LEGACY_CHANNEL_ID, () -> "1", "1"::equals, "1"::equals);
+    *///?}
+    //? if neoforge && <1.21 {
+    /*// NeoForge 1.20.1（47.x）沿用 Forge 47 的旧式 SimpleChannel。
+    private static final net.minecraft.resources.ResourceLocation LEGACY_CHANNEL_ID =
+            new net.minecraft.resources.ResourceLocation(GateProtocol.NAMESPACE, GateProtocol.PATH);
+    private static final net.minecraftforge.network.simple.SimpleChannel LEGACY_CHANNEL =
+            net.minecraftforge.network.NetworkRegistry.newSimpleChannel(
+                    LEGACY_CHANNEL_ID, () -> "1", "1"::equals, "1"::equals);
+    *///?}
 
     /** 登记 {@code p2pc:gate} 通道（两个方向）。 */
     public static void registerPayloads() {
         //? if fabric {
-        //? if <26.3 {
+        //? if <1.21 {
+        /**///?} else if <26.3 {
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C()
                 .register(GatePayload.TYPE, GatePayload.CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S()
@@ -48,7 +65,7 @@ public final class GateNet {
                 .register(GatePayload.TYPE, GatePayload.REGISTRY_CODEC);
         *///?}
         //?}
-        //? if forge {
+        //? if forge && >=1.21 {
         /*// 1.21 起 messageBuilder 已弃用，改用新的 SimpleConnection 协议写法。
         CHANNEL.play(protocol -> {
             net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, GatePayload> codec =
@@ -67,9 +84,43 @@ public final class GateNet {
             }));
         });
         *///?}
+        //? if forge && <1.21 {
+        /*LEGACY_CHANNEL.registerMessage(0, GatePayload.class,
+                (payload, buffer) -> GatePayload.encode(payload, buffer),
+                GatePayload::decode,
+                (payload, contextSupplier) -> {
+                    net.minecraftforge.network.NetworkEvent.Context context = contextSupplier.get();
+                    ServerPlayer player = context.getSender();
+                    context.enqueueWork(() -> {
+                        if (player != null) {
+                            GateServer.onClientMessage(player, payload.body());
+                        } else {
+                            GateClient.onHostMessage(payload.body());
+                        }
+                    });
+                    context.setPacketHandled(true);
+                });
+        *///?}
+        //? if neoforge && <1.21 {
+        /*LEGACY_CHANNEL.registerMessage(0, GatePayload.class,
+                (payload, buffer) -> GatePayload.encode(payload, buffer),
+                GatePayload::decode,
+                (payload, contextSupplier) -> {
+                    net.minecraftforge.network.NetworkEvent.Context context = contextSupplier.get();
+                    ServerPlayer player = context.getSender();
+                    context.enqueueWork(() -> {
+                        if (player != null) {
+                            GateServer.onClientMessage(player, payload.body());
+                        } else {
+                            GateClient.onHostMessage(payload.body());
+                        }
+                    });
+                    context.setPacketHandled(true);
+                });
+        *///?}
     }
 
-    //? if neoforge {
+    //? if neoforge && >=1.21 {
     /*// NeoForge 的 payload 注册挂在 mod 总线上，由模组构造器把事件转进来。
     public static void registerNeoForge(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
         net.neoforged.neoforge.network.registration.PayloadRegistrar registrar = event.registrar("1");
@@ -99,20 +150,38 @@ public final class GateNet {
     /** 服务端接收「请求审核 / 取消」。 */
     public static void registerServerReceiver() {
         //? if fabric {
+        //? if <1.21 {
+        /*net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(
+                GatePayload.TYPE,
+                (server, player, handler, buffer, responseSender) -> {
+                    String body = GatePayload.decode(buffer).body();
+                    server.execute(() -> GateServer.onClientMessage(player, body));
+                });
+        *///?} else {
         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(
                 GatePayload.TYPE,
                 (payload, context) -> context.server()
                         .execute(() -> GateServer.onClientMessage(context.player(), payload.body())));
+        //?}
         //?}
     }
 
     /** 客户端接收「待审核 / 通过 / 拒绝 / 队列已满」。 */
     public static void registerClientReceiver() {
         //? if fabric {
+        //? if <1.21 {
+        /*net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
+                GatePayload.TYPE,
+                (client, handler, buffer, responseSender) -> {
+                    String body = GatePayload.decode(buffer).body();
+                    client.execute(() -> GateClient.onHostMessage(body));
+                });
+        *///?} else {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
                 GatePayload.TYPE,
                 (payload, context) -> context.client()
                         .execute(() -> GateClient.onHostMessage(payload.body())));
+        //?}
         //?}
     }
 
@@ -122,22 +191,42 @@ public final class GateNet {
             return;
         }
         //? if fabric {
+        //? if <1.21 {
+        /*net.minecraft.network.FriendlyByteBuf buffer =
+                net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+        GatePayload.encode(new GatePayload(body), buffer);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, GatePayload.TYPE, buffer);
+        *///?} else {
         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new GatePayload(body));
         //?}
-        //? if neoforge {
+        //?}
+        //? if neoforge && >=1.21 {
         /*net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new GatePayload(body));
         *///?}
-        //? if forge {
+        //? if neoforge && <1.21 {
+        /*LEGACY_CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player), new GatePayload(body));
+        *///?}
+        //? if forge && >=1.21 {
         /*CHANNEL.send(new GatePayload(body), net.minecraftforge.network.PacketDistributor.PLAYER.with(player));
+        *///?}
+        //? if forge && <1.21 {
+        /*LEGACY_CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player), new GatePayload(body));
         *///?}
     }
 
     /** 客户端发给当前服务器。 */
     public static void sendToServer(String body) {
         //? if fabric {
+        //? if <1.21 {
+        /*net.minecraft.network.FriendlyByteBuf buffer =
+                net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+        GatePayload.encode(new GatePayload(body), buffer);
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(GatePayload.TYPE, buffer);
+        *///?} else {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new GatePayload(body));
         //?}
-        //? if neoforge {
+        //?}
+        //? if neoforge && >=1.21 {
         /*// 1.21.11 起 NeoForge 把「客户端发给服务端」挪到了 ClientPacketDistributor。
         //? if <1.21.11 {
         net.neoforged.neoforge.network.PacketDistributor.sendToServer(new GatePayload(body));
@@ -145,8 +234,14 @@ public final class GateNet {
         /^net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new GatePayload(body));
         ^///?}
         *///?}
-        //? if forge {
+        //? if neoforge && <1.21 {
+        /*LEGACY_CHANNEL.send(net.minecraftforge.network.PacketDistributor.SERVER.noArg(), new GatePayload(body));
+        *///?}
+        //? if forge && >=1.21 {
         /*CHANNEL.send(new GatePayload(body), net.minecraftforge.network.PacketDistributor.SERVER.noArg());
+        *///?}
+        //? if forge && <1.21 {
+        /*LEGACY_CHANNEL.send(net.minecraftforge.network.PacketDistributor.SERVER.noArg(), new GatePayload(body));
         *///?}
     }
 }

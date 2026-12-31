@@ -49,7 +49,20 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 				.register((client, screen, scaledWidth, scaledHeight) -> onScreenInit(screen));
 		//?} else {
 		/*//? if neoforge {
-		/^//? if <26.3 {
+		/^//? if <1.21 {
+		/^// NeoForge 1.20.1（47.x）承袭 Forge 47 的旧事件总线与事件类型。
+		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+				(net.minecraftforge.event.TickEvent.ClientTickEvent event) -> {
+					if (event.phase == net.minecraftforge.event.TickEvent.Phase.END) {
+						LanAnnouncer.tick();
+					}
+				});
+		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+				(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> onDisconnect());
+		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+				(net.minecraftforge.client.event.ScreenEvent.Init.Post event) -> onScreenInit(event.getScreen()));
+		a90pn.p2pc.net.GateHooks.registerClient();
+		^///?} else if <26.3 {
 		// NeoForge 21.x 还是老总线：按事件类型 addListener(Consumer)。
 		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
 				(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> onDisconnect());
@@ -81,8 +94,17 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 		^///?} else {
 		//? if <1.21.11 {
 		// Forge 1.21.1：老总线，事件按类型直接 addListener(Consumer)。HUD 覆盖层在 mod 总线上，见 initForgeModBus。
+		//? if <1.21 {
+		/^net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+				(net.minecraftforge.event.TickEvent.ClientTickEvent event) -> {
+					if (event.phase == net.minecraftforge.event.TickEvent.Phase.END) {
+						LanAnnouncer.tick();
+					}
+				});
+		^///?} else {
 		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
 				(net.minecraftforge.event.TickEvent.ClientTickEvent.Post event) -> LanAnnouncer.tick());
+		//?}
 		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
 				(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> onDisconnect());
 		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(

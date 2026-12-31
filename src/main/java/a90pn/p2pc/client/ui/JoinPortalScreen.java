@@ -166,6 +166,16 @@ public class JoinPortalScreen extends BaseScreen {
         String address = "127.0.0.1:" + LOCAL_PORT;
         // TransferState 必须传 null：非 null 会被原版当作「转移连接」，服务器会回「不接受转移」。
         // parent 用标题界面，断开时不要退回这个过场页。
+        //? if <1.21 {
+        /*ConnectScreen.startConnecting(
+                this.parent,
+                minecraft,
+                ServerAddress.parseString(address),
+                new ServerData(Lang.s("p2pc.world.name"), address, false),
+                false);
+        *///?} else {
+        // TransferState 必须传 null：非 null 会被原版当作「转移连接」，服务器会回「不接受转移」。
+        // parent 用标题界面，断开时不要退回这个过场页。
         ConnectScreen.startConnecting(
                 this.parent,
                 minecraft,
@@ -173,6 +183,7 @@ public class JoinPortalScreen extends BaseScreen {
                 new ServerData(Lang.s("p2pc.world.name"), address, ServerData.Type.OTHER),
                 false,
                 null);
+        //?}
     }
 
     private void fail(String message) {

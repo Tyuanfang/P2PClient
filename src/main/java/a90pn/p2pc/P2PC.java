@@ -13,7 +13,17 @@ public class P2PC implements net.fabricmc.api.ModInitializer {
 	}
 //?} else {
 /*//? if neoforge {
-/^@net.neoforged.fml.common.Mod("p2pc")
+/^//? if <1.21 {
+/^@net.minecraftforge.fml.common.Mod("p2pc")
+public class P2PC {
+	public P2PC() {
+		P2PC.bootstrap();
+		if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT) {
+			a90pn.p2pc.client.P2PCClient.init();
+		}
+	}
+^///?} else {
+@net.neoforged.fml.common.Mod("p2pc")
 public class P2PC {
 	public P2PC(net.neoforged.bus.api.IEventBus modBus) {
 		P2PC.bootstrap();
@@ -32,6 +42,7 @@ public class P2PC {
 			a90pn.p2pc.client.P2PCClient.init();
 		}
 	}
+//?}
 ^///?} else {
 @net.minecraftforge.fml.common.Mod("p2pc")
 public class P2PC {

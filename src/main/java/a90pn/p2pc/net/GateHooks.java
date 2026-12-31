@@ -24,7 +24,22 @@ public final class GateHooks {
                 GateServer::tick);
         //?}
         //? if neoforge {
-        /*//? if <26.3 {
+        /*//? if <1.21 {
+        /^// NeoForge 1.20.1（47.x）沿用 Forge 47 的旧事件类型。
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) ->
+                        playerJoined(event.getEntity()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) ->
+                        playerLeft(event.getEntity()));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.event.TickEvent.ServerTickEvent event) -> {
+                    if (event.phase == net.minecraftforge.event.TickEvent.Phase.END) {
+                        GateServer.tick(event.getServer());
+                    }
+                });
+        ^///?} else if <26.3 {
+        // 1.21+ 的 NeoForge 总线：按事件类型 addListener(Consumer)。
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) ->
                         playerJoined(event.getEntity()));
@@ -61,9 +76,18 @@ public final class GateHooks {
                 event -> playerLeft(event.getEntity()));
         ^///?}
         //? if <1.21.11 {
+        //? if <1.21 {
+        /^net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.event.TickEvent.ServerTickEvent event) -> {
+                    if (event.phase == net.minecraftforge.event.TickEvent.Phase.END) {
+                        GateServer.tick(event.getServer());
+                    }
+                });
+        ^///?} else {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.event.TickEvent.ServerTickEvent.Post event) ->
                         GateServer.tick(event.getServer()));
+        //?}
         //?} else if <26.3 {
         /^net.minecraftforge.event.TickEvent.ServerTickEvent.Post.BUS.addListener(
                 // 1.21.11 的 Forge 事件改成了 record，访问器是 server()。
@@ -90,7 +114,15 @@ public final class GateHooks {
         GateNet.registerClientReceiver();
         //?}
         //? if neoforge {
-        /*//? if <26.3 {
+        /*//? if <1.21 {
+        /^net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) ->
+                        GateClient.onJoinedServer());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) ->
+                        GateClient.onDisconnected());
+        ^///?} else if <26.3 {
+        // 1.21+ 的 NeoForge 总线：按事件类型 addListener(Consumer)。
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn _) ->
                         GateClient.onJoinedServer());

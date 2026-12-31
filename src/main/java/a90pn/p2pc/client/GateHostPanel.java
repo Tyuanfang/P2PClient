@@ -3,10 +3,7 @@ package a90pn.p2pc.client;
 import a90pn.p2pc.P2PC;
 import a90pn.p2pc.Sculk.SculkStatues;
 import a90pn.p2pc.client.ui.IconButton;
-import a90pn.p2pc.compat.Gfx;
-import a90pn.p2pc.compat.Skins;
-import a90pn.p2pc.compat.Textures;
-import a90pn.p2pc.compat.Widgets;
+import a90pn.p2pc.compat.*;
 import a90pn.p2pc.mixin.AbstractSelectionListAccessor;
 import a90pn.p2pc.mixin.SocialInteractionsScreenAccessor;
 import a90pn.p2pc.net.GateServer;
@@ -204,7 +201,9 @@ public final class GateHostPanel {
             tab.setX(x);
             tab.setY(y);
             tab.setWidth(tabWidth);
+            //? if >=1.21 {
             tab.setHeight(height);
+            //?}
             x += tabWidth + TAB_GAP;
         }
     }
@@ -223,19 +222,25 @@ public final class GateHostPanel {
             return;
         }
         if (!reviewOpen) {
+            //? if >=1.21 {
             list.visible = true;
+            //?}
             hideActions();
             return;
         }
         // 原版标签被点过（消息恢复了下划线）就关掉审核页，回到原版页面。
         if (isUnderlined(allTab) || isUnderlined(hiddenTab) || isUnderlined(blockedTab)) {
             closeReview();
+            //? if >=1.21 {
             list.visible = true;
+            //?}
             hideActions();
             return;
         }
 
+        //? if >=1.21 {
         list.visible = false;
+        //?}
         // 原版每帧都会把「使用 Microsoft 账户管理」按钮按 page==BLOCKED 重新设成 visible，
         // 先点「已屏蔽」再进审核页时它会留在审核页里；这里在审核页打开期间每帧把它藏起来。
         // 点它会进原版确认链接屏，返回时只走 repositionElements，容易把标签排版弄乱。
@@ -244,11 +249,12 @@ public final class GateHostPanel {
         }
         int left = list.getRowLeft();
         int right = left + list.getRowWidth();
-        int top = list.getY();
-        int bottom = top + list.getHeight();
+        int top = ListGeometry.y(list);
+        int bottom = top + ListGeometry.height(list);
 
         // 原版列表底纹（不是平涂）。
-        Gfx.enableScissor(graphics, list.getX(), top, list.getX() + list.getWidth(), bottom);
+        Gfx.enableScissor(graphics, ListGeometry.x(list), top,
+                ListGeometry.x(list) + ListGeometry.width(list), bottom);
         //? if <26.3 {
         ((AbstractSelectionListAccessor) list)
                 .p2pc$renderListBackground((net.minecraft.client.gui.GuiGraphics) graphics);

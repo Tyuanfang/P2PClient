@@ -12,7 +12,11 @@ import net.minecraft.network.chat.Component;
  */
 public final class Toast {
     /** 自己的提示 id：同一个 id 的提示会互相合并更新，不会刷屏。 */
+    //? if <1.21 {
+    /*private static final SystemToast.SystemToastIds P2PC_NOTICE = SystemToast.SystemToastIds.PERIODIC_NOTIFICATION;
+    *///?} else {
     private static final SystemToast.SystemToastId P2PC_NOTICE = new SystemToast.SystemToastId(5000L);
+    //?}
 
     private Toast() {
     }
