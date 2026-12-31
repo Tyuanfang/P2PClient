@@ -89,7 +89,7 @@ Write-Host ""
 #log清理
 if($log)
 {
-    Wtire-Host "清理log日志中，若希望保留请使用参数-log"
+    Write-Host "清理log日志中，若希望保留请使用参数-log"
     Get-ChildItem -Path . -Filter *.log -File -Recurse | Remove-Item -Verbose
 }
 exit $LASTEXITCODE
