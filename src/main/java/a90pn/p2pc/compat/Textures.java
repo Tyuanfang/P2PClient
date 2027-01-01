@@ -87,4 +87,42 @@ public final class Textures {
         ^///?}
         *///?}
     }
+
+    /**
+     * 带 ARGB 颜色（透明度）的贴图绘制。1.21.11 起原版界面用 {@code AbstractWidget#setAlpha}
+     * 做渐显，绘制时把 {@code ARGB.white(alpha)} 的颜色传给 blit；自定义绘制要跟上这个透明度。
+     * 更早的版本没有这种渐显，忽略 {@code color}。
+     */
+    public static void blit(
+            Object graphics,
+            Object texture,
+            int x,
+            int y,
+            int width,
+            int height,
+            float u,
+            float v,
+            int uWidth,
+            int vHeight,
+            int textureWidth,
+            int textureHeight,
+            int color) {
+        //? if <1.21.11 {
+        blit(graphics, texture, x, y, width, height, u, v, uWidth, vHeight, textureWidth, textureHeight);
+        //?} else {
+        /*//? if <26.3 {
+        ((net.minecraft.client.gui.GuiGraphics) graphics)
+                .blit(
+                        net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                        (net.minecraft.resources.Identifier) texture,
+                        x, y, u, v, width, height, uWidth, vHeight, textureWidth, textureHeight, color);
+        //?} else {
+        /^((net.minecraft.client.gui.GuiGraphicsExtractor) graphics)
+                .blit(
+                        net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+                        (net.minecraft.resources.Identifier) texture,
+                        x, y, u, v, width, height, uWidth, vHeight, textureWidth, textureHeight, color);
+        ^///?}
+        *///?}
+    }
 }

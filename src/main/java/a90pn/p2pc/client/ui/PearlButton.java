@@ -63,6 +63,7 @@ public class PearlButton extends Button {
         } else {
             texture = TEXTURE_IDLE;
         }
+        //? if <1.21.11 {
         Textures.blit(
                 graphics,
                 texture,
@@ -76,5 +77,21 @@ public class PearlButton extends Button {
                 SIZE,
                 SIZE,
                 SIZE);
+        //?} else {
+        /*Textures.blit(
+                graphics,
+                texture,
+                this.getX(),
+                this.getY(),
+                SIZE,
+                SIZE,
+                0.0F,
+                0.0F,
+                SIZE,
+                SIZE,
+                SIZE,
+                SIZE,
+                net.minecraft.util.ARGB.white(this.getAlpha()));
+        *///?}
     }
 }
