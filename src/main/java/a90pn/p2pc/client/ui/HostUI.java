@@ -6,6 +6,7 @@ import a90pn.p2pc.Sculk.SculkManager;
 import a90pn.p2pc.Sculk.SculkStatues;
 import a90pn.p2pc.client.HostSettings;
 import a90pn.p2pc.client.Lang;
+import a90pn.p2pc.client.RelayPing;
 import a90pn.p2pc.compat.BaseScreen;
 import a90pn.p2pc.compat.Cycles;
 import a90pn.p2pc.compat.Gfx;
@@ -259,8 +260,11 @@ public class HostUI extends BaseScreen {
         HostSettings.setGateEnabled(this.gate);
         HostSettings.setMotd(motd);
 
+        // 用后台测速选出的最低延迟 relay；还没测出结果时为 null（sculk 用 iroh 默认）。
+        String relayUrl = RelayPing.bestUrl();
+        P2PC.LOGGER.info("[p2pc] 开房使用 relay: {}", relayUrl == null ? "(iroh 默认)" : relayUrl);
         manager.host(
-                SculkClient.hostOptions(actualPort, null, null, null, null, SculkClient.hostConfig(100L, null)),
+                SculkClient.hostOptions(actualPort, relayUrl, null, null, null, SculkClient.hostConfig(100L, null)),
                 (status, kind, message, reason) -> HostScreen.pushEvent(kind, message, reason));
         HostSettings.markFirstHost();
 

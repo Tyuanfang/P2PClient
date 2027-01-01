@@ -29,6 +29,7 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 	 * 三个加载器共用同一组回调。
 	 */
 	public static void init() {
+		startRelayPing();
 		//? if fabric {
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT
 				.register((handler, client) -> onDisconnect());
@@ -167,6 +168,7 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 
 	/** 界面初始化完成后注入入口按钮。 */
 	private static void onScreenInit(Screen screen) {
+		startRelayPing();
 		if (screen instanceof TitleScreen) {
 			List<AbstractWidget> buttons = a90pn.p2pc.compat.Widgets.buttons(screen);
 			// 窗口缩放/重新 init 时会再次触发，避免叠加出第二个按钮。
@@ -193,6 +195,17 @@ public class P2PCClient implements net.fabricmc.api.ClientModInitializer {
 					button -> a90pn.p2pc.compat.ScreenSwap.to(Minecraft.getInstance(), new JoinUI(Component.empty(), screen))));
 		} else if (screen instanceof PauseScreen && Minecraft.getInstance().getSingleplayerServer() != null) {
 			replaceShareToLanButton(screen);
+		}
+	}
+
+	/** 启动后台 relay 测速线程（只启一次）。客户端实例还没就绪时，第一次界面初始化会再试。 */
+	private static void startRelayPing() {
+		try {
+			java.nio.file.Path config = Minecraft.getInstance().gameDirectory.toPath()
+					.resolve("config").resolve(RelayPing.FILE_NAME);
+			RelayPing.start(config);
+		} catch (Throwable ignored) {
+			// Minecraft.getInstance() 可能还是 null
 		}
 	}
 
